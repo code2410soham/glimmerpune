@@ -23,7 +23,7 @@ export function ScrollToTop() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 12 }}
           transition={{ duration: 0.25 }}
-          className="fixed bottom-20 right-5 z-30 hidden h-11 w-11 items-center justify-center rounded-xl border border-gold/50 bg-espresso text-ivory shadow-[0_10px_28px_rgba(41,32,25,0.22)] transition-colors hover:bg-plum md:bottom-6 md:flex"
+          className="fixed bottom-20 right-5 z-30 hidden h-11 w-11 items-center justify-center rounded-xl border border-gold/50 bg-maroon text-cream shadow-[0_10px_28px_rgba(31,18,24,0.24)] transition-colors hover:bg-berry md:bottom-6 md:flex"
         >
           <ArrowUp className="h-4 w-4 text-gold" />
         </motion.button>

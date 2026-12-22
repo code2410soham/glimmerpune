@@ -6,16 +6,16 @@ export function AboutSection() {
   return (
     <section
       id="about"
-      className="relative bg-ivory py-24 text-espresso wood-grain-subtle sm:py-32"
+      className="relative bg-cream py-24 text-ink sm:py-32"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Interior Walkthrough Video */}
           <InView className="lg:col-span-6">
-            <div className="overflow-hidden rounded-2xl border border-plum/15 bg-espresso shadow-[0_18px_48px_rgba(41,32,25,0.14)]">
+            <div className="overflow-hidden rounded-2xl border border-maroon/15 bg-maroon shadow-[0_18px_48px_rgba(31,18,24,0.14)]">
               <VideoBlock
                 src={MEDIA_ASSETS.interiorVideo}
-                poster={MEDIA_ASSETS.displayImage2}
+                poster={MEDIA_ASSETS.interiorPoster}
                 ariaLabel="Interior and outdoor seating atmosphere at Glimmer Coffee Bar"
                 className="aspect-[4/5] w-full sm:aspect-[9/11]"
               />
@@ -28,11 +28,11 @@ export function AboutSection() {
           {/* Space Story + Layered Display Imagery */}
           <div className="flex flex-col justify-between lg:col-span-6">
             <InView>
-              <div className="mb-5 flex items-center gap-3 text-xs font-medium tracking-[0.2em] text-muted uppercase">
+              <div className="mb-5 flex items-center gap-3 text-xs font-medium tracking-[0.2em] text-berry uppercase">
                 <span aria-hidden="true" className="h-px w-8 bg-gold" />
                 <span>The Space</span>
               </div>
-              <h2 className="font-serif text-[clamp(2.2rem,4vw,3.4rem)] font-normal leading-[1.08] tracking-[-0.01em] text-espresso">
+              <h2 className="font-serif text-[clamp(2.2rem,4vw,3.4rem)] font-normal leading-[1.08] tracking-[-0.01em] text-ink">
                 A calm corner under the trees, lit for evening pours.
               </h2>
               <p className="mt-6 max-w-[62ch] text-[15px] leading-[1.8] text-muted sm:text-base">
@@ -46,7 +46,7 @@ export function AboutSection() {
             {/* Layered display posters (un-cropped) */}
             <div className="mt-10 grid grid-cols-2 gap-4 sm:gap-5">
               <InView delay={0.1}>
-                <div className="overflow-hidden rounded-2xl border border-plum/12 bg-sand/25 p-2 shadow-[0_12px_32px_rgba(41,32,25,0.08)]">
+                <div className="overflow-hidden rounded-2xl border border-maroon/12 bg-sand p-2 shadow-[0_12px_32px_rgba(31,18,24,0.08)]">
                   <img
                     src={MEDIA_ASSETS.displayImage1}
                     alt="Glimmer display poster: A different kind of balance."
@@ -59,7 +59,7 @@ export function AboutSection() {
                 </div>
               </InView>
               <InView delay={0.2} className="sm:mt-10">
-                <div className="overflow-hidden rounded-2xl border border-plum/12 bg-sand/25 p-2 shadow-[0_12px_32px_rgba(41,32,25,0.08)]">
+                <div className="overflow-hidden rounded-2xl border border-maroon/12 bg-sand p-2 shadow-[0_12px_32px_rgba(31,18,24,0.08)]">
                   <img
                     src={MEDIA_ASSETS.displayImage2}
                     alt="Glimmer display poster: Every good idea starts somewhere. Ours started with coffee."

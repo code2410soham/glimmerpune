@@ -12,20 +12,20 @@ export function FaqSection() {
     <section
       id="faq"
       aria-label="Frequently asked questions"
-      className="border-t border-plum/12 bg-ivory py-20 text-espresso wood-grain-subtle sm:py-28"
+      className="border-t border-maroon/12 bg-sand/55 py-20 text-ink sm:py-28"
     >
       <div className="mx-auto max-w-4xl px-5 sm:px-8 lg:px-12">
         <InView className="mb-10">
-          <div className="mb-4 flex items-center gap-3 text-xs font-medium tracking-[0.2em] text-muted uppercase">
+          <div className="mb-4 flex items-center gap-3 text-xs font-medium tracking-[0.2em] text-berry uppercase">
             <span aria-hidden="true" className="h-px w-8 bg-gold" />
             <span>Good to Know</span>
           </div>
-          <h2 className="font-serif text-[clamp(2rem,3.6vw,3rem)] font-normal leading-tight text-espresso">
+          <h2 className="font-serif text-[clamp(2rem,3.6vw,3rem)] font-normal leading-tight text-ink">
             Frequently asked
           </h2>
         </InView>
 
-        <div className="divide-y divide-plum/15 border-y border-plum/15">
+        <div className="divide-y divide-maroon/15 border-y border-maroon/15">
           {FAQ_ITEMS.map((item) => {
             const isOpen = openId === item.id;
             return (
@@ -35,14 +35,14 @@ export function FaqSection() {
                   onClick={() => setOpenId(isOpen ? null : item.id)}
                   aria-expanded={isOpen}
                   aria-controls={`faq-answer-${item.id}`}
-                  className="flex min-h-[56px] w-full items-center justify-between gap-4 py-5 text-left transition-colors hover:text-plum"
+                  className="flex min-h-[56px] w-full items-center justify-between gap-4 py-5 text-left transition-colors hover:text-maroon"
                 >
-                  <span className="font-serif text-xl font-normal text-espresso sm:text-2xl">
+                  <span className="font-serif text-xl font-normal text-ink sm:text-2xl">
                     {item.question}
                   </span>
                   <span
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-plum/20 text-gold transition-transform duration-300 ${
-                      isOpen ? 'rotate-45 border-gold bg-plum/5' : ''
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-maroon/20 text-gold transition-transform duration-300 ${
+                      isOpen ? 'rotate-45 border-gold bg-maroon/5' : ''
                     }`}
                   >
                     <Plus className="h-4 w-4" strokeWidth={1.6} />

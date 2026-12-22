@@ -1,63 +1,62 @@
 @import "tailwindcss";
 
 /*
- * GLIMMER COFFEE BAR — DESIGN SYSTEM TOKENS
- * Derived from logo.png & signature cups (brand plum #4D192B),
- * café interior (ivory #F5F0E7, walnut #553522, oak #A87548, sand #DCCBB3, espresso #292019),
- * and champagne gold (#C49A59).
- * Ratio: ~60% ivory, ~30% plum/walnut/espresso, ~10% gold.
+ * GLIMMER COFFEE BAR — BRAND DESIGN SYSTEM TOKENS
+ * Derived from logo.png (deep maroon), posters (berry, blush, padel-court blue),
+ * and the café's warm cream & sand interior.
+ * Ratio: ~60% cream/sand, ~30% deep maroon/ink, ~5% champagne gold, <5% court blue.
  */
 @theme {
-  --color-ivory: #f5f0e7;
-  --color-plum: #4d192b;
-  --color-walnut: #553522;
-  --color-oak: #a87548;
+  --color-cream: #f7f0e6;
+  --color-sand: #e9dcc9;
+  --color-maroon: #4d192b;
+  --color-berry: #8e2a4a;
+  --color-blush: #f2c9d0;
+  --color-court: #2447b8;
   --color-gold: #c49a59;
-  --color-sand: #dccbb3;
-  --color-espresso: #292019;
-  --color-muted: #665343;
-  --color-light: #f5f0e7;
+  --color-ink: #1f1218;
+  --color-muted: #6b5560;
 
+  /* Editorial serif display + clean sans body */
   --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-  --radius-btn: 8px;
+  --radius-btn: 10px;
   --radius-card: 12px;
   --radius-card-lg: 16px;
 
-  --shadow-warm-sm: 0 4px 18px rgba(41, 32, 25, 0.06);
-  --shadow-warm-md: 0 12px 34px rgba(41, 32, 25, 0.1);
-  --shadow-warm-lg: 0 20px 56px rgba(41, 32, 25, 0.18);
+  --shadow-warm-sm: 0 4px 18px rgba(31, 18, 24, 0.06);
+  --shadow-warm-md: 0 12px 34px rgba(31, 18, 24, 0.1);
+  --shadow-warm-lg: 0 20px 56px rgba(31, 18, 24, 0.18);
 }
 
 :root {
-  --bg-ivory: #f5f0e7;
-  --bg-espresso: #292019;
-  --brand-plum: #4d192b;
-  --brand-walnut: #553522;
-  --secondary-oak: #a87548;
+  --bg-cream: #f7f0e6;
+  --surface-sand: #e9dcc9;
+  --brand-maroon: #4d192b;
+  --accent-berry: #8e2a4a;
+  --accent-blush: #f2c9d0;
+  --accent-court: #2447b8;
   --accent-gold: #c49a59;
-  --surface-sand: #dccbb3;
-  --text-espresso: #292019;
-  --text-muted: #665343;
-  --text-light: #f5f0e7;
+  --text-ink: #1f1218;
+  --text-muted: #6b5560;
 
   color-scheme: light;
-  background-color: var(--bg-ivory);
-  color: var(--text-espresso);
+  background-color: var(--bg-cream);
+  color: var(--text-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 html {
-  background-color: var(--bg-ivory);
+  background-color: var(--bg-cream);
   scroll-behavior: auto;
 }
 
 body {
-  background-color: var(--bg-ivory);
-  color: var(--text-espresso);
+  background-color: var(--bg-cream);
+  color: var(--text-ink);
   font-family: var(--font-sans);
   overflow-x: clip;
   margin: 0;
@@ -65,11 +64,11 @@ body {
 }
 
 ::selection {
-  background-color: var(--brand-plum);
-  color: var(--bg-ivory);
+  background-color: var(--brand-maroon);
+  color: var(--bg-cream);
 }
 
-/* Subtle paper/film grain used sparingly */
+/* Subtle paper grain overlay */
 .grain-surface {
   position: relative;
 }
@@ -80,29 +79,9 @@ body {
   inset: 0;
   z-index: 45;
   pointer-events: none;
-  opacity: 0.028;
+  opacity: 0.024;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
   mix-blend-mode: multiply;
-}
-
-.wood-grain-subtle {
-  background-image: repeating-linear-gradient(
-    -3deg,
-    rgba(85, 53, 34, 0.02) 0px,
-    rgba(85, 53, 34, 0.02) 2px,
-    transparent 2px,
-    transparent 16px
-  );
-}
-
-.wood-grain-dark {
-  background-image: repeating-linear-gradient(
-    -2deg,
-    rgba(220, 203, 179, 0.026) 0px,
-    rgba(220, 203, 179, 0.026) 1px,
-    transparent 1px,
-    transparent 16px
-  );
 }
 
 /* Editorial gold underline link */
@@ -138,18 +117,20 @@ body {
   outline-offset: 3px;
 }
 
+/* Brand marquee */
 @keyframes marquee-scroll {
   from {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
 .animate-marquee {
   display: flex;
   width: max-content;
+  will-change: transform;
   animation: marquee-scroll 36s linear infinite;
 }
 
@@ -157,8 +138,69 @@ body {
   animation-play-state: paused;
 }
 
+/* Dual-direction GPU-accelerated review marquee tracks */
+@keyframes review-marquee-left {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes review-marquee-right {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.review-track-left {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: review-marquee-left 48s linear infinite;
+}
+
+.review-track-right {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: review-marquee-right 54s linear infinite;
+}
+
+.review-marquee-group:hover .review-track-left,
+.review-marquee-group:hover .review-track-right,
+.review-marquee-group:focus-within .review-track-left,
+.review-marquee-group:focus-within .review-track-right,
+.review-marquee-group[data-paused="true"] .review-track-left,
+.review-marquee-group[data-paused="true"] .review-track-right {
+  animation-play-state: paused;
+}
+
+.marquee-edge-fade {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 7%,
+    black 93%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 7%,
+    black 93%,
+    transparent 100%
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee {
+  .animate-marquee,
+  .review-track-left,
+  .review-track-right {
     animation: none;
   }
   *,
@@ -175,12 +217,12 @@ body {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--bg-ivory);
+  background: var(--bg-cream);
 }
 ::-webkit-scrollbar-thumb {
   background: rgba(77, 25, 43, 0.35);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--brand-plum);
+  background: var(--brand-maroon);
 }

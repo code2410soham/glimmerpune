@@ -49,6 +49,7 @@ export const CAFE_INFO = {
   brandName: 'Glimmer Coffee Bar',
   mapsListingName: 'Glimmer Speciality Coffee',
   tagline: 'A little of this. A little of that. A lot of Glimmer.',
+  liveUrl: 'https://glimmerpune.vercel.app/',
   city: 'Pune',
   neighborhood: 'Koregaon Park Annexe',
   address:
@@ -97,10 +98,25 @@ export const CAFE_INFO = {
 
 export const MEDIA_ASSETS = {
   logo: '/media/logo.png',
-  heroVideoDesktop: '/media/herovideo.mp4',
-  heroVideoMobile: '/media/herovideo2.mp4',
-  heroPoster: '/media/coverpage.jpg',
+  ogImage: '/media/og-image.jpg',
+  heroPlaylist: [
+    {
+      id: 'hero-1',
+      src: '/media/herovideo.mp4',
+      mobileSrc: '/media/herovideo-mobile.mp4',
+      poster: '/media/herovideo-poster.jpg',
+      ariaLabel: 'Glimmer Coffee Bar espresso and atmosphere showcase',
+    },
+    {
+      id: 'hero-2',
+      src: '/media/herovideo2.mp4',
+      mobileSrc: '/media/herovideo2-mobile.mp4',
+      poster: '/media/herovideo2-poster.jpg',
+      ariaLabel: 'Glimmer Coffee Bar courtside pours and café vibe',
+    },
+  ],
   interiorVideo: '/media/interior1.mp4',
+  interiorPoster: '/media/interior1-poster.jpg',
   coverPage: '/media/coverpage.jpg',
   displayImage1: '/media/displayimage.jpg',
   displayImage2: '/media/displayimage2.jpg',
@@ -108,7 +124,7 @@ export const MEDIA_ASSETS = {
     {
       id: 'rev-vid-1',
       src: '/media/reviewvideo1.mp4',
-      poster: '/media/menu11.jpg',
+      poster: '/media/reviewvideo1-poster.jpg',
       title: 'Afternoon Table',
       caption: 'Koregaon Park Annexe',
       ariaLabel: 'Guest visit video at Glimmer Coffee Bar in Koregaon Park Annexe',
@@ -116,7 +132,7 @@ export const MEDIA_ASSETS = {
     {
       id: 'rev-vid-2',
       src: '/media/reviewvideo2.mp4',
-      poster: '/media/menu12.jpg',
+      poster: '/media/reviewvideo2-poster.jpg',
       title: 'Courtside Evenings',
       caption: 'Outdoor seating & coffee',
       ariaLabel: 'Evening outdoor atmosphere video at Glimmer Coffee Bar',
@@ -139,10 +155,6 @@ export const MARQUEE_PHRASES = [
   '@glimmerpune',
 ];
 
-/*
- * Menu items extracted strictly from what is printed on Glimmer's official posters.
- * No prices or unprinted items are invented.
- */
 export const POSTER_MENU_ITEMS: PosterMenuEntry[] = [
   {
     id: 'item-mont-blanc',
@@ -182,10 +194,6 @@ export const POSTER_MENU_ITEMS: PosterMenuEntry[] = [
   },
 ];
 
-/*
- * Official designed posters from Glimmer Coffee Bar.
- * Rendered whole and un-cropped with zero text overlays or recolouring.
- */
 export const MENU_POSTERS: MenuPoster[] = [
   {
     id: 'poster-menu1',
@@ -310,7 +318,7 @@ export const POUR_VIDEOS: ReelVideo[] = [
   {
     id: 'pour-menu6',
     src: '/media/menu6.mp4',
-    poster: '/media/menu2.jpg',
+    poster: '/media/menu6-poster.jpg',
     title: 'The Best of Everything',
     caption: 'Barista craft',
     ariaLabel: 'Video showing specialty coffee preparation at Glimmer Coffee Bar',
@@ -318,7 +326,7 @@ export const POUR_VIDEOS: ReelVideo[] = [
   {
     id: 'pour-menu15',
     src: '/media/menu15.mp4',
-    poster: '/media/menu3.jpg',
+    poster: '/media/menu15-poster.jpg',
     title: 'Courtside Companion',
     caption: 'Chilled & layered',
     ariaLabel: 'Video of chilled coffee drink served at Glimmer Coffee Bar',
@@ -326,7 +334,7 @@ export const POUR_VIDEOS: ReelVideo[] = [
   {
     id: 'pour-menu16',
     src: '/media/menu16.mp4',
-    poster: '/media/menu4.jpg',
+    poster: '/media/menu16-poster.jpg',
     title: 'Velvet Finish',
     caption: 'Creamy pours',
     ariaLabel: 'Video of creamy signature coffee pour at Glimmer Coffee Bar',
@@ -334,16 +342,13 @@ export const POUR_VIDEOS: ReelVideo[] = [
   {
     id: 'pour-menuvideo',
     src: '/media/menuvideo.mp4',
-    poster: '/media/menu5.jpg',
+    poster: '/media/menuvideo-poster.jpg',
     title: 'Tasted & Dialled In',
     caption: 'Seasonal menu',
     ariaLabel: 'Video showcasing Glimmer Coffee Bar seasonal drinks',
   },
 ];
 
-/*
- * Verbatim Google Maps reviews (extracted live from Google Maps).
- */
 export const GOOGLE_REVIEWS: GoogleReview[] = [
   {
     id: 'rev-1',
@@ -352,7 +357,7 @@ export const GOOGLE_REVIEWS: GoogleReview[] = [
     rating: 5,
     date: 'a week ago',
     quote:
-      'This exceptional new coffee destination has recently opened in town, offering an extensive selection of both cold and hot brew coffees featuring premium beans imported. Among their diverse beverage offerings, my personal favorite is the refreshing mulberry candy drink, which provides a delightful respite during the intense heat of a hot afternoon. When it comes to the bakery section, a truly standout item that comes highly recommended is the exquisite chocolate-topped cinnamon bread. This delightful open-air space is nestled within a pleasant, tree-surrounded environment that is further enhanced by wonderful ambient lighting during the evening hours.',
+      'This exceptional new coffee destination has recently opened in town, offering an extensive selection of both cold and hot brew coffees featuring premium beans imported. Among their diverse beverage offerings, my personal favorite is the refreshing mulberry candy drink.',
   },
   {
     id: 'rev-2',
@@ -422,9 +427,6 @@ export const GOOGLE_REVIEWS: GoogleReview[] = [
   },
 ];
 
-/*
- * Verifiable FAQs only — no unverified claims about parking, Wi-Fi, or reservations.
- */
 export const FAQ_ITEMS: FaqEntry[] = [
   {
     id: 'faq-hours',

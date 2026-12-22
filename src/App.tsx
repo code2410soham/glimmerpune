@@ -19,18 +19,18 @@ import { CAFE_INFO, MEDIA_ASSETS } from './data/cafe';
 
 function NotFoundView() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-ivory px-6 text-center text-espresso">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-cream px-6 text-center text-ink">
       <img
         src={MEDIA_ASSETS.logo}
         alt={`${CAFE_INFO.brandName} logo`}
         width={72}
         height={72}
-        className="mb-6 h-16 w-16 rounded-2xl border border-plum/15 bg-ivory p-1 object-contain"
+        className="mb-6 h-16 w-16 rounded-2xl border border-maroon/15 bg-cream p-1 object-contain"
       />
-      <p className="text-xs font-medium tracking-[0.2em] text-muted uppercase">
+      <p className="text-xs font-medium tracking-[0.2em] text-berry uppercase">
         404 · Page Not Found
       </p>
-      <h1 className="mt-3 font-serif text-4xl text-espresso sm:text-5xl">
+      <h1 className="mt-3 font-serif text-4xl text-ink sm:text-5xl">
         Nothing brewing on this page.
       </h1>
       <p className="mt-4 max-w-md text-sm text-muted">
@@ -38,7 +38,7 @@ function NotFoundView() {
       </p>
       <a
         href="/"
-        className="mt-8 inline-flex min-h-[44px] items-center rounded-lg bg-plum px-6 py-3 text-xs font-medium tracking-[0.1em] text-ivory uppercase hover:bg-walnut"
+        className="mt-8 inline-flex min-h-[44px] items-center rounded-lg bg-maroon px-6 py-3 text-xs font-medium tracking-[0.1em] text-cream uppercase hover:bg-berry"
       >
         Back to Glimmer
       </a>
@@ -102,13 +102,13 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="grain-surface min-h-screen bg-ivory text-espresso">
+      <div className="grain-surface min-h-screen bg-cream text-ink">
         <ScrollProgress />
         <DesktopCursor />
 
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-plum focus:px-4 focus:py-2 focus:text-sm focus:text-ivory"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-maroon focus:px-4 focus:py-2 focus:text-sm focus:text-cream"
         >
           Skip to main content
         </a>
@@ -121,8 +121,8 @@ export function App() {
           <MenuSection />
           <AboutSection />
           <ReviewsSection />
-          <FaqSection />
           <VisitSection />
+          <FaqSection />
           <EnquirySection onOpenPrivacy={() => setLegalDoc('privacy')} />
         </main>
 

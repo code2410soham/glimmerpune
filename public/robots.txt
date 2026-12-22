@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://glimmerpune.in/sitemap.xml
+Sitemap: https://glimmerpune.vercel.app/sitemap.xml

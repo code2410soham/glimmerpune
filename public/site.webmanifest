@@ -4,7 +4,7 @@
   "description": "A little of this. A little of that. A lot of Glimmer.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F5F0E7",
+  "background_color": "#F7F0E6",
   "theme_color": "#4D192B",
   "icons": [
     {

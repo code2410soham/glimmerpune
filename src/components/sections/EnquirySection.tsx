@@ -36,7 +36,6 @@ const enquirySchema = z.object({
   consent: z.boolean().refine((v) => v === true, {
     message: 'Please accept our Privacy Policy to send an enquiry.',
   }),
-  /* Honeypot field — must stay empty */
   companyWebsite: z.string().max(0).optional(),
 });
 
@@ -73,10 +72,8 @@ export function EnquirySection({ onOpenPrivacy }: EnquirySectionProps) {
   });
 
   const onSubmit = async (data: EnquiryValues) => {
-    /* Honeypot silent drop */
     if (data.companyWebsite && data.companyWebsite.length > 0) return;
 
-    /* Client-side rate limiting (15s cooldown) */
     const now = window.performance.now();
     if (lastSubmitMs > 0 && now - lastSubmitMs < 15_000) {
       setRateLimited(true);
@@ -107,7 +104,6 @@ export function EnquirySection({ onOpenPrivacy }: EnquirySectionProps) {
       return;
     }
 
-    /* Clean fallback when no serverless endpoint is configured */
     setSubmitted(true);
     reset();
   };
@@ -115,15 +111,15 @@ export function EnquirySection({ onOpenPrivacy }: EnquirySectionProps) {
   return (
     <section
       id="enquire"
-      className="border-t border-plum/12 bg-ivory py-20 text-espresso wood-grain-subtle sm:py-28"
+      className="border-t border-maroon/12 bg-cream py-20 text-ink sm:py-28"
     >
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:px-12">
         <InView className="lg:col-span-5">
-          <div className="mb-4 flex items-center gap-3 text-xs font-medium tracking-[0.2em] text-muted uppercase">
+          <div className="mb-4 flex items-center gap-3 text-xs font-medium tracking-[0.2em] text-berry uppercase">
             <span aria-hidden="true" className="h-px w-8 bg-gold" />
             <span>Say Hello</span>
           </div>
-          <h2 className="font-serif text-[clamp(2rem,3.6vw,3.1rem)] font-normal leading-[1.08] text-espresso">
+          <h2 className="font-serif text-[clamp(2rem,3.6vw,3.1rem)] font-normal leading-[1.08] text-ink">
             Group mornings, pop-ups &amp; enquiries
           </h2>
           <p className="mt-5 max-w-[55ch] text-sm leading-relaxed text-muted sm:text-base">
@@ -137,7 +133,7 @@ export function EnquirySection({ onOpenPrivacy }: EnquirySectionProps) {
               href={CAFE_INFO.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-2.5 rounded-lg border border-plum/20 bg-sand/30 px-5 py-3 text-xs font-medium tracking-[0.08em] text-plum uppercase transition-colors hover:border-gold"
+              className="inline-flex min-h-[44px] items-center gap-2.5 rounded-lg border border-maroon/20 bg-sand/75 px-5 py-3 text-xs font-medium tracking-[0.08em] text-maroon uppercase transition-colors hover:border-gold"
             >
               <InstagramIcon className="h-4 w-4 text-gold" strokeWidth={1.6} />
               <span>DM {CAFE_INFO.instagramHandle}</span>
@@ -149,11 +145,13 @@ export function EnquirySection({ onOpenPrivacy }: EnquirySectionProps) {
           {submitted ? (
             <div
               role="status"
-              className="rounded-2xl border border-gold/45 bg-sand/30 p-8 text-espresso sm:p-10"
+              className="rounded-2xl border border-gold/45 bg-sand/70 p-8 text-ink sm:p-10"
             >
-              <CheckCircle2 className="h-8 w-8 text-plum" strokeWidth={1.5} />
-              <h3 className="mt-4 font-serif text-3xl text-espresso">
-                {formEndpoint ? 'Thank you — message received.' : 'Ready to connect.'}
+              <CheckCircle2 className="h-8 w-8 text-maroon" strokeWidth={1.5} />
+              <h3 className="mt-4 font-serif text-3xl text-ink">
+                {formEndpoint
+                  ? 'Thank you — message received.'
+                  : 'Ready to connect.'}
               </h3>
               <p className="mt-3 max-w-[55ch] text-sm leading-relaxed text-muted">
                 {formEndpoint
@@ -165,7 +163,7 @@ export function EnquirySection({ onOpenPrivacy }: EnquirySectionProps) {
                   href={CAFE_INFO.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-plum px-5 py-2.5 text-xs font-medium tracking-[0.08em] text-ivory uppercase hover:bg-walnut"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-maroon px-5 py-2.5 text-xs font-medium tracking-[0.08em] text-cream uppercase hover:bg-berry"
                 >
                   <InstagramIcon className="h-4 w-4 text-gold" />
                   <span>Message @glimmerpune</span>
@@ -173,7 +171,7 @@ export function EnquirySection({ onOpenPrivacy }: EnquirySectionProps) {
                 <button
                   type="button"
                   onClick={() => setSubmitted(false)}
-                  className="min-h-[44px] rounded-lg border border-plum/20 px-5 py-2.5 text-xs font-medium tracking-[0.08em] text-espresso uppercase hover:border-gold"
+                  className="min-h-[44px] rounded-lg border border-maroon/20 px-5 py-2.5 text-xs font-medium tracking-[0.08em] text-ink uppercase hover:border-gold"
                 >
                   Send another note
                 </button>
@@ -183,9 +181,8 @@ export function EnquirySection({ onOpenPrivacy }: EnquirySectionProps) {
             <form
               onSubmit={handleSubmit(onSubmit)}
               noValidate
-              className="space-y-5 rounded-2xl border border-plum/15 bg-sand/25 p-6 shadow-[0_10px_32px_rgba(41,32,25,0.05)] sm:p-8"
+              className="space-y-5 rounded-2xl border border-maroon/15 bg-sand/65 p-6 shadow-[0_10px_32px_rgba(31,18,24,0.06)] sm:p-8"
             >
-              {/* Honeypot */}
               <div className="hidden" aria-hidden="true">
                 <label htmlFor="companyWebsite">Company Website</label>
                 <input
@@ -201,7 +198,7 @@ export function EnquirySection({ onOpenPrivacy }: EnquirySectionProps) {
                 <div>
                   <label
                     htmlFor="enquiry-name"
-                    className="block text-xs font-medium tracking-[0.12em] text-espresso uppercase"
+                    className="block text-xs font-medium tracking-[0.12em] text-ink uppercase"
                   >
                     Name *
                   </label>
@@ -211,11 +208,11 @@ export function EnquirySection({ onOpenPrivacy }: EnquirySectionProps) {
                     autoComplete="name"
                     {...register('name')}
                     aria-invalid={Boolean(errors.name)}
-                    className="mt-2 w-full rounded-lg border border-plum/20 bg-ivory px-4 py-3 text-sm text-espresso placeholder:text-muted/60 focus:border-gold focus:outline-none"
+                    className="mt-2 w-full rounded-lg border border-maroon/20 bg-cream px-4 py-3 text-sm text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
                     placeholder="Your name"
                   />
                   {errors.name && (
-                    <p role="alert" className="mt-1.5 text-xs text-plum">
+                    <p role="alert" className="mt-1.5 text-xs text-maroon">
                       {errors.name.message}
                     </p>
                   )}
@@ -224,7 +221,7 @@ export function EnquirySection({ onOpenPrivacy }: EnquirySectionProps) {
                 <div>
                   <label
                     htmlFor="enquiry-email"
-                    className="block text-xs font-medium tracking-[0.12em] text-espresso uppercase"
+                    className="block text-xs font-medium tracking-[0.12em] text-ink uppercase"
                   >
                     Email *
                   </label>
@@ -234,11 +231,11 @@ export function EnquirySection({ onOpenPrivacy }: EnquirySectionProps) {
                     autoComplete="email"
                     {...register('email')}
                     aria-invalid={Boolean(errors.email)}
-                    className="mt-2 w-full rounded-lg border border-plum/20 bg-ivory px-4 py-3 text-sm text-espresso placeholder:text-muted/60 focus:border-gold focus:outline-none"
+                    className="mt-2 w-full rounded-lg border border-maroon/20 bg-cream px-4 py-3 text-sm text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
                     placeholder="you@example.com"
                   />
                   {errors.email && (
-                    <p role="alert" className="mt-1.5 text-xs text-plum">
+                    <p role="alert" className="mt-1.5 text-xs text-maroon">
                       {errors.email.message}
                     </p>
                   )}
@@ -248,7 +245,7 @@ export function EnquirySection({ onOpenPrivacy }: EnquirySectionProps) {
               <div>
                 <label
                   htmlFor="enquiry-phone"
-                  className="block text-xs font-medium tracking-[0.12em] text-espresso uppercase"
+                  className="block text-xs font-medium tracking-[0.12em] text-ink uppercase"
                 >
                   Mobile (Optional · India +91)
                 </label>
@@ -258,11 +255,11 @@ export function EnquirySection({ onOpenPrivacy }: EnquirySectionProps) {
                   autoComplete="tel"
                   {...register('phone')}
                   aria-invalid={Boolean(errors.phone)}
-                  className="mt-2 w-full rounded-lg border border-plum/20 bg-ivory px-4 py-3 text-sm text-espresso placeholder:text-muted/60 focus:border-gold focus:outline-none"
+                  className="mt-2 w-full rounded-lg border border-maroon/20 bg-cream px-4 py-3 text-sm text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
                   placeholder="+91 98765 43210"
                 />
                 {errors.phone && (
-                  <p role="alert" className="mt-1.5 text-xs text-plum">
+                  <p role="alert" className="mt-1.5 text-xs text-maroon">
                     {errors.phone.message}
                   </p>
                 )}
@@ -271,7 +268,7 @@ export function EnquirySection({ onOpenPrivacy }: EnquirySectionProps) {
               <div>
                 <label
                   htmlFor="enquiry-message"
-                  className="block text-xs font-medium tracking-[0.12em] text-espresso uppercase"
+                  className="block text-xs font-medium tracking-[0.12em] text-ink uppercase"
                 >
                   Message *
                 </label>
@@ -280,11 +277,11 @@ export function EnquirySection({ onOpenPrivacy }: EnquirySectionProps) {
                   rows={4}
                   {...register('message')}
                   aria-invalid={Boolean(errors.message)}
-                  className="mt-2 w-full rounded-lg border border-plum/20 bg-ivory px-4 py-3 text-sm text-espresso placeholder:text-muted/60 focus:border-gold focus:outline-none"
+                  className="mt-2 w-full rounded-lg border border-maroon/20 bg-cream px-4 py-3 text-sm text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
                   placeholder="Tell us what you have in mind..."
                 />
                 {errors.message && (
-                  <p role="alert" className="mt-1.5 text-xs text-plum">
+                  <p role="alert" className="mt-1.5 text-xs text-maroon">
                     {errors.message.message}
                   </p>
                 )}
@@ -295,7 +292,7 @@ export function EnquirySection({ onOpenPrivacy }: EnquirySectionProps) {
                   <input
                     type="checkbox"
                     {...register('consent')}
-                    className="mt-1 h-4 w-4 rounded border-plum/30 accent-plum"
+                    className="mt-1 h-4 w-4 rounded border-maroon/30 accent-maroon"
                   />
                   <span>
                     I consent to {CAFE_INFO.brandName} processing my details to
@@ -303,7 +300,7 @@ export function EnquirySection({ onOpenPrivacy }: EnquirySectionProps) {
                     <button
                       type="button"
                       onClick={onOpenPrivacy}
-                      className="underline decoration-gold underline-offset-2 hover:text-espresso"
+                      className="underline decoration-gold underline-offset-2 hover:text-ink"
                     >
                       Privacy Policy
                     </button>
@@ -311,14 +308,14 @@ export function EnquirySection({ onOpenPrivacy }: EnquirySectionProps) {
                   </span>
                 </label>
                 {errors.consent && (
-                  <p role="alert" className="mt-1 text-xs text-plum">
+                  <p role="alert" className="mt-1 text-xs text-maroon">
                     {errors.consent.message}
                   </p>
                 )}
               </div>
 
               {rateLimited && (
-                <p role="alert" className="text-xs text-plum">
+                <p role="alert" className="text-xs text-maroon">
                   Please wait a few seconds before submitting again.
                 </p>
               )}
@@ -327,7 +324,7 @@ export function EnquirySection({ onOpenPrivacy }: EnquirySectionProps) {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-lg bg-plum px-7 py-3.5 text-xs font-medium tracking-[0.1em] text-ivory uppercase transition-colors hover:bg-walnut disabled:opacity-60"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-lg bg-maroon px-7 py-3.5 text-xs font-medium tracking-[0.1em] text-cream uppercase transition-colors hover:bg-berry disabled:opacity-60"
                 >
                   <Send className="h-3.5 w-3.5 text-gold" />
                   <span>{isSubmitting ? 'Sending…' : 'Send Enquiry'}</span>
