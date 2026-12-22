@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { CAFE_INFO, MEDIA_ASSETS } from '../../data/cafe';
 import { AnimatedBackground, Magnetic } from '../motion/MotionPrimitives';
+import { DisclaimerTicker } from '../ui/DisclaimerTicker';
 import { InstagramIcon } from '../ui/InstagramIcon';
 
 const NAV_LINKS = [
@@ -16,6 +17,8 @@ const NAV_LINKS = [
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const toggleBtnRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 48);
@@ -26,22 +29,54 @@ export function Navbar() {
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : '';
+    if (!mobileOpen) return;
+
+    const drawer = drawerRef.current;
+    const focusables = drawer
+      ? Array.from(
+          drawer.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled])'
+          )
+        )
+      : [];
+    focusables[0]?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+        toggleBtnRef.current?.focus();
+        return;
+      }
+      if (e.key === 'Tab' && focusables.length > 0) {
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKeyDown);
     };
   }, [mobileOpen]);
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-40 transition-all duration-500 ${
-        scrolled
-          ? 'border-b border-maroon/12 bg-cream/95 py-2.5 text-ink shadow-[0_6px_28px_rgba(31,18,24,0.06)]'
-          : 'border-b border-cream/10 bg-ink/30 py-3.5 text-cream'
-      }`}
-      style={{ backdropFilter: scrolled ? 'blur(6px)' : 'none' }}
-    >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
-        {/* Official Logo (~44px high) */}
+    <header className="fixed inset-x-0 top-0 z-40">
+      <div
+        className={`transition-colors duration-300 ${
+          scrolled
+            ? 'border-b border-maroon/12 bg-cream py-2.5 text-ink shadow-[0_6px_24px_rgba(31,18,24,0.06)]'
+            : 'border-b border-cream/10 bg-ink/55 py-3 text-cream'
+        }`}
+      >
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
         <a
           href="#top"
           className="group flex min-h-[44px] shrink-0 items-center gap-3 whitespace-nowrap focus-visible:outline-gold"
@@ -61,7 +96,7 @@ export function Navbar() {
           </span>
         </a>
 
-        {/* Desktop & Tablet Nav (single-line, zero wrapping at 768px) */}
+        {/* Single-line tablet & desktop nav */}
         <nav aria-label="Primary navigation" className="hidden items-center md:flex">
           <AnimatedBackground enableHover className="gap-0.5 lg:gap-1">
             {NAV_LINKS.map((link) => (
@@ -81,7 +116,6 @@ export function Navbar() {
           </AnimatedBackground>
         </nav>
 
-        {/* Desktop & Tablet Actions */}
         <div className="hidden shrink-0 items-center gap-3 md:flex lg:gap-4">
           <a
             href={CAFE_INFO.instagramUrl}
@@ -105,8 +139,9 @@ export function Navbar() {
           </Magnetic>
         </div>
 
-        {/* Mobile Menu Button */}
+        {/* Mobile Menu Toggle */}
         <button
+          ref={toggleBtnRef}
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-expanded={mobileOpen}
@@ -120,19 +155,26 @@ export function Navbar() {
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
+        </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Slim sticky disclaimer ticker directly below navbar */}
+      <DisclaimerTicker />
+
+      {/* Focus-trapped Mobile Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.nav
+            ref={drawerRef}
             id="mobile-nav"
+            role="dialog"
+            aria-modal="true"
             aria-label="Mobile navigation"
-            initial={{ opacity: 0, y: -12 }}
+            initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-x-0 top-[68px] z-30 border-b border-maroon/15 bg-cream px-6 py-8 text-ink shadow-[0_18px_40px_rgba(31,18,24,0.14)] md:hidden"
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-x-0 top-[104px] z-30 border-b border-maroon/15 bg-cream px-6 py-8 text-ink shadow-[0_18px_40px_rgba(31,18,24,0.14)] md:hidden"
           >
             <div className="flex flex-col gap-3">
               {NAV_LINKS.map((link) => (

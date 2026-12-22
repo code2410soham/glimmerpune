@@ -52,15 +52,30 @@
 html {
   background-color: var(--bg-cream);
   scroll-behavior: auto;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   background-color: var(--bg-cream);
   color: var(--text-ink);
   font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
   overflow-x: clip;
   margin: 0;
   padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 ::selection {
@@ -136,6 +151,29 @@ body {
 
 .animate-marquee:hover {
   animation-play-state: paused;
+}
+
+/* Unofficial concept disclaimer ticker */
+.disclaimer-ticker-track {
+  will-change: transform;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.disclaimer-ticker-group:hover .disclaimer-ticker-track,
+.disclaimer-ticker-group:focus-within .disclaimer-ticker-track,
+.disclaimer-ticker-group[data-paused="true"] .disclaimer-ticker-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disclaimer-ticker-group {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .disclaimer-ticker-track {
+    animation: none;
+    padding-inline: 1rem;
+  }
 }
 
 /* Dual-direction GPU-accelerated review marquee tracks */

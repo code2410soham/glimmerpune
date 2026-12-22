@@ -53,7 +53,7 @@ export const CAFE_INFO = {
   city: 'Pune',
   neighborhood: 'Koregaon Park Annexe',
   address:
-    'Landmark: Lane, Koregaon Park Annexe, Koregaon Park, Pune, Maharashtra 411036',
+    'Koregaon Park Annexe, Koregaon Park, Pune, Maharashtra 411036',
   addressShort: 'Koregaon Park Annexe, Pune',
   plusCode: 'GWQ5+3P Pune, Maharashtra',
   coordinates: {
@@ -200,7 +200,7 @@ export const MENU_POSTERS: MenuPoster[] = [
     src: '/media/menu1.jpg',
     title: 'December Specials',
     caption: 'Four coffees, four reasons to stop by.',
-    alt: 'Glimmer December Specials poster showing four specialty coffees on a padel racket.',
+    alt: 'Glimmer December Specials poster showing four specialty coffees on a court racket.',
     width: 1080,
     height: 1350,
   },

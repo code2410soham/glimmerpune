@@ -1,48 +1,84 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import Lenis from 'lenis';
+import { VideoManagerProvider } from './context/VideoManagerContext';
 import { Navbar } from './components/sections/Navbar';
 import { Hero } from './components/sections/Hero';
 import { MarqueeStrip } from './components/ui/MarqueeStrip';
-import { AboutSection } from './components/sections/AboutSection';
 import { MenuSection } from './components/sections/MenuSection';
-import { ReviewsSection } from './components/sections/ReviewsSection';
-import { FaqSection } from './components/sections/FaqSection';
-import { VisitSection } from './components/sections/VisitSection';
-import { EnquirySection } from './components/sections/EnquirySection';
-import { Footer } from './components/sections/Footer';
-import { LegalModal, type LegalDocType } from './components/sections/LegalModal';
 import { DesktopCursor, ScrollProgress } from './components/motion/MotionPrimitives';
 import { MobileCtaBar } from './components/ui/MobileCtaBar';
+import { DisclaimerTicker } from './components/ui/DisclaimerTicker';
 import { ScrollToTop } from './components/ui/ScrollToTop';
+type LegalDocType = 'privacy' | 'terms' | null;
 import { CAFE_INFO, MEDIA_ASSETS } from './data/cafe';
+
+// Code-split below-the-fold sections for smaller initial JS & faster mobile LCP
+const AboutSection = lazy(() =>
+  import('./components/sections/AboutSection').then((m) => ({
+    default: m.AboutSection,
+  }))
+);
+const ReviewsSection = lazy(() =>
+  import('./components/sections/ReviewsSection').then((m) => ({
+    default: m.ReviewsSection,
+  }))
+);
+const VisitSection = lazy(() =>
+  import('./components/sections/VisitSection').then((m) => ({
+    default: m.VisitSection,
+  }))
+);
+const FaqSection = lazy(() =>
+  import('./components/sections/FaqSection').then((m) => ({
+    default: m.FaqSection,
+  }))
+);
+const EnquirySection = lazy(() =>
+  import('./components/sections/EnquirySection').then((m) => ({
+    default: m.EnquirySection,
+  }))
+);
+const Footer = lazy(() =>
+  import('./components/sections/Footer').then((m) => ({
+    default: m.Footer,
+  }))
+);
+const LegalModal = lazy(() =>
+  import('./components/sections/LegalModal').then((m) => ({
+    default: m.LegalModal,
+  }))
+);
 
 function NotFoundView() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-cream px-6 text-center text-ink">
-      <img
-        src={MEDIA_ASSETS.logo}
-        alt={`${CAFE_INFO.brandName} logo`}
-        width={72}
-        height={72}
-        className="mb-6 h-16 w-16 rounded-2xl border border-maroon/15 bg-cream p-1 object-contain"
-      />
-      <p className="text-xs font-medium tracking-[0.2em] text-berry uppercase">
-        404 · Page Not Found
-      </p>
-      <h1 className="mt-3 font-serif text-4xl text-ink sm:text-5xl">
-        Nothing brewing on this page.
-      </h1>
-      <p className="mt-4 max-w-md text-sm text-muted">
-        Return to {CAFE_INFO.brandName} in Koregaon Park Annexe, Pune.
-      </p>
-      <a
-        href="/"
-        className="mt-8 inline-flex min-h-[44px] items-center rounded-lg bg-maroon px-6 py-3 text-xs font-medium tracking-[0.1em] text-cream uppercase hover:bg-berry"
-      >
-        Back to Glimmer
-      </a>
-    </main>
+    <div className="min-h-screen bg-cream text-ink">
+      <DisclaimerTicker />
+      <main className="flex min-h-[calc(100dvh-44px)] flex-col items-center justify-center px-6 text-center">
+        <img
+          src={MEDIA_ASSETS.logo}
+          alt={`${CAFE_INFO.brandName} logo`}
+          width={72}
+          height={72}
+          className="mb-6 h-16 w-16 rounded-2xl border border-maroon/15 bg-cream object-contain p-1"
+        />
+        <p className="text-xs font-medium tracking-[0.2em] text-berry uppercase">
+          404 · Page Not Found
+        </p>
+        <h1 className="mt-3 font-serif text-4xl text-ink sm:text-5xl">
+          Nothing brewing on this page.
+        </h1>
+        <p className="mt-4 max-w-md text-sm text-muted">
+          Return to the {CAFE_INFO.brandName} concept preview.
+        </p>
+        <a
+          href="/"
+          className="mt-8 inline-flex min-h-[44px] items-center rounded-lg bg-maroon px-6 py-3 text-xs font-medium tracking-[0.1em] text-cream uppercase hover:bg-berry"
+        >
+          Back to Preview
+        </a>
+      </main>
+    </div>
   );
 }
 
@@ -56,10 +92,12 @@ export function App() {
     const prefersReduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches;
-    if (prefersReduced) return;
+    const isTouch = window.matchMedia('(pointer: coarse)').matches;
+    // Skip Lenis smooth-scroll hijacking on mobile touch & reduced-motion for native scroll perf
+    if (prefersReduced || isTouch) return;
 
     const lenis = new Lenis({
-      duration: 1.1,
+      duration: 1.05,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
@@ -80,7 +118,7 @@ export function App() {
       const el = document.querySelector(hash);
       if (!el) return;
       e.preventDefault();
-      lenis.scrollTo(el as HTMLElement, { offset: -64 });
+      lenis.scrollTo(el as HTMLElement, { offset: -108 });
     };
 
     document.addEventListener('click', handleAnchorClick);
@@ -102,40 +140,50 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="grain-surface min-h-screen bg-cream text-ink">
-        <ScrollProgress />
-        <DesktopCursor />
+      <VideoManagerProvider>
+        <div className="grain-surface min-h-screen bg-cream text-ink">
+          <ScrollProgress />
+          <DesktopCursor />
 
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-maroon focus:px-4 focus:py-2 focus:text-sm focus:text-cream"
-        >
-          Skip to main content
-        </a>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-maroon focus:px-4 focus:py-2 focus:text-sm focus:text-cream"
+          >
+            Skip to main content
+          </a>
 
-        <Navbar />
+          <Navbar />
 
-        <main id="main-content">
-          <Hero />
-          <MarqueeStrip />
-          <MenuSection />
-          <AboutSection />
-          <ReviewsSection />
-          <VisitSection />
-          <FaqSection />
-          <EnquirySection onOpenPrivacy={() => setLegalDoc('privacy')} />
-        </main>
+          <main id="main-content">
+            <Hero />
+            <MarqueeStrip />
+            <MenuSection />
+            <Suspense fallback={<div className="min-h-[300px] bg-cream" />}>
+              <AboutSection />
+              <ReviewsSection />
+              <VisitSection />
+              <FaqSection />
+              <EnquirySection onOpenPrivacy={() => setLegalDoc('privacy')} />
+            </Suspense>
+          </main>
 
-        <Footer
-          onOpenPrivacy={() => setLegalDoc('privacy')}
-          onOpenTerms={() => setLegalDoc('terms')}
-        />
+          <Suspense fallback={null}>
+            <Footer
+              onOpenPrivacy={() => setLegalDoc('privacy')}
+              onOpenTerms={() => setLegalDoc('terms')}
+            />
+          </Suspense>
 
-        <MobileCtaBar />
-        <ScrollToTop />
+          <MobileCtaBar />
+          <ScrollToTop />
 
-        <LegalModal doc={legalDoc} onClose={() => setLegalDoc(null)} />
-      </div>
+          {legalDoc && (
+            <Suspense fallback={null}>
+              <LegalModal doc={legalDoc} onClose={() => setLegalDoc(null)} />
+            </Suspense>
+          )}
+        </div>
+      </VideoManagerProvider>
     </MotionConfig>
   );
 }

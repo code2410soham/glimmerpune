@@ -1,10 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useReducedMotion } from 'framer-motion';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
-
-interface NetworkInformationLike {
-  saveData?: boolean;
-}
+import { useVideoManager } from '../../context/useVideoManager';
 
 export interface VideoBlockProps {
   src: string;
@@ -15,18 +11,16 @@ export interface VideoBlockProps {
   videoClassName?: string;
   priority?: boolean;
   fit?: 'cover' | 'contain';
-  loop?: boolean;
-  onEnded?: () => void;
 }
 
 /**
- * Resilient <VideoBlock>:
- * - All visible videos play simultaneously (no single-video lock)
- * - video.muted = true via ref + muted, loop, playsInline, autoPlay
- * - Retries play() on mount, canplay, loadeddata, and visibilitychange
- * - Pauses only when far off-screen (generous 250px rootMargin) & auto-resumes on re-entry
- * - Under prefers-reduced-motion: renders a small visible Play/Pause toggle
- * - Strictly muted, zero audio UI
+ * Shared-manager <VideoBlock>:
+ * - Lazy-loads source (`data-src` -> `src`) only when near viewport (`rootMargin: 320px`)
+ * - Registers with VideoManagerContext (desktop max 6, mobile max 3 closest to viewport centre)
+ * - Strictly muted (`video.muted = true` + attributes), playsInline, webkit-playsinline, loop
+ * - Retries play() on canplay & loadeddata
+ * - Shows subtle "Tap to play" overlay if autoplay is blocked (e.g. iOS Low Power Mode)
+ * - Under prefers-reduced-motion: poster + visible Play/Pause toggle
  */
 export function VideoBlock({
   src,
@@ -37,24 +31,26 @@ export function VideoBlock({
   videoClassName = '',
   priority = false,
   fit = 'cover',
-  loop = true,
-  onEnded,
 }: VideoBlockProps) {
+  const id = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const prefersReduced = useReducedMotion();
+  const {
+    register,
+    unregister,
+    setInView,
+    autoplayBlocked,
+    unlockAll,
+    prefersReduced,
+    saveData,
+  } = useVideoManager();
 
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined'
       ? window.matchMedia('(max-width: 767px)').matches
       : false
   );
-  const [saveData] = useState(() => {
-    if (typeof navigator === 'undefined') return false;
-    const conn = (navigator as Navigator & { connection?: NetworkInformationLike })
-      .connection;
-    return Boolean(conn?.saveData);
-  });
+  const [sourceLoaded, setSourceLoaded] = useState(priority);
   const [reducedPlaying, setReducedPlaying] = useState(false);
 
   useEffect(() => {
@@ -65,18 +61,7 @@ export function VideoBlock({
     return () => mq.removeEventListener('change', update);
   }, [mobileSrc]);
 
-  const resolvedSrc = mobileSrc && isMobile ? mobileSrc : src;
-
-  const tryPlay = useCallback((video: HTMLVideoElement) => {
-    video.muted = true;
-    video.playsInline = true;
-    const p = video.play();
-    if (p && typeof p.catch === 'function') {
-      p.catch(() => {
-        /* Browser autoplay policy may defer until interaction/canplay */
-      });
-    }
-  }, []);
+  const targetSrc = mobileSrc && isMobile ? mobileSrc : src;
 
   useEffect(() => {
     const video = videoRef.current;
@@ -84,64 +69,52 @@ export function VideoBlock({
     if (!video || !container) return;
 
     video.muted = true;
+    video.playsInline = true;
 
-    if (prefersReduced || saveData) {
-      video.pause();
-      return;
-    }
-
-    let inViewport = priority;
-
-    const sync = () => {
-      if (inViewport && document.visibilityState === 'visible') {
-        tryPlay(video);
-      } else {
-        video.pause();
-      }
-    };
-
-    const onCanPlay = () => {
-      if (inViewport && document.visibilityState === 'visible') {
-        tryPlay(video);
-      }
-    };
+    register({ id, video, container, priority });
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          inViewport = entry.isIntersecting;
-          sync();
+          if (entry.isIntersecting) {
+            setSourceLoaded(true);
+            setInView(id, true);
+          } else {
+            setInView(id, false);
+          }
         }
       },
-      { rootMargin: '250px 0px', threshold: 0.01 }
+      { rootMargin: '320px 0px', threshold: 0.01 }
     );
 
     observer.observe(container);
-    video.addEventListener('canplay', onCanPlay);
-    video.addEventListener('loadeddata', onCanPlay);
-    document.addEventListener('visibilitychange', sync);
 
-    if (priority) {
-      tryPlay(video);
-    }
+    const retryPlay = () => {
+      if (prefersReduced || saveData) return;
+      setInView(id, true);
+    };
+
+    video.addEventListener('canplay', retryPlay);
+    video.addEventListener('loadeddata', retryPlay);
 
     return () => {
       observer.disconnect();
-      video.removeEventListener('canplay', onCanPlay);
-      video.removeEventListener('loadeddata', onCanPlay);
-      document.removeEventListener('visibilitychange', sync);
-      video.pause();
+      video.removeEventListener('canplay', retryPlay);
+      video.removeEventListener('loadeddata', retryPlay);
+      unregister(id);
     };
-  }, [prefersReduced, saveData, priority, resolvedSrc, tryPlay]);
+  }, [id, priority, register, setInView, unregister, prefersReduced, saveData]);
 
   const toggleReducedPlayback = () => {
     const video = videoRef.current;
     if (!video) return;
+    setSourceLoaded(true);
     if (reducedPlaying) {
       video.pause();
       setReducedPlaying(false);
     } else {
-      tryPlay(video);
+      video.muted = true;
+      void video.play().catch(() => {});
       setReducedPlaying(true);
     }
   };
@@ -152,26 +125,39 @@ export function VideoBlock({
     <div ref={containerRef} className={`relative overflow-hidden ${className}`}>
       <video
         ref={videoRef}
-        src={resolvedSrc}
+        src={sourceLoaded ? targetSrc : undefined}
+        data-src={targetSrc}
         poster={poster}
         muted
-        loop={loop}
+        loop
         playsInline
-        autoPlay={!prefersReduced && !saveData}
+        webkit-playsinline="true"
+        autoPlay={!prefersReduced && !saveData && sourceLoaded}
         preload={priority ? 'auto' : 'metadata'}
         aria-label={ariaLabel}
         controls={false}
         disablePictureInPicture
-        onEnded={onEnded}
         className={`h-full w-full ${objectFitClass} ${videoClassName}`}
       />
+
+      {autoplayBlocked && !prefersReduced && !saveData && (
+        <button
+          type="button"
+          onClick={unlockAll}
+          aria-label={`Tap to play ${ariaLabel}`}
+          className="absolute bottom-3 left-3 z-20 inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-gold/60 bg-maroon/90 px-3 py-1.5 text-xs font-medium text-cream shadow-md"
+        >
+          <Play className="h-3.5 w-3.5 fill-gold text-gold" />
+          <span>Tap to play</span>
+        </button>
+      )}
 
       {prefersReduced && (
         <button
           type="button"
           onClick={toggleReducedPlayback}
           aria-label={reducedPlaying ? 'Pause video' : 'Play video'}
-          className="absolute bottom-3 right-3 z-20 flex h-10 w-10 items-center justify-center rounded-lg border border-gold/60 bg-maroon/90 text-cream shadow-md transition-colors hover:bg-maroon"
+          className="absolute bottom-3 right-3 z-20 flex h-11 w-11 items-center justify-center rounded-lg border border-gold/60 bg-maroon/90 text-cream shadow-md transition-colors hover:bg-maroon"
         >
           {reducedPlaying ? (
             <Pause className="h-4 w-4 text-gold" />

@@ -22,55 +22,37 @@ import {
 import { cn } from '../../lib/utils';
 
 /* -------------------------------------------------------------------------- */
-/* 1. TextEffect (Motion-Primitives style per-word blur + transform reveal)   */
+/* 1. TextEffect (Transform-only GPU settle; zero filter-blur to keep CLS=0)  */
 /* -------------------------------------------------------------------------- */
 interface TextEffectProps {
   children: string;
   as?: 'h1' | 'h2' | 'h3' | 'p' | 'span';
   className?: string;
-  delay?: number;
-  stagger?: number;
 }
 
 export function TextEffect({
   children,
   as = 'h1',
   className,
-  delay = 0.06,
-  stagger = 0.075,
 }: TextEffectProps) {
   const prefersReduced = useReducedMotion();
-  const words = children.split(' ');
   const Tag = motion[as];
 
+  // Render immediately at opacity 1 for fast LCP and zero CLS; gentle transform settle only
   return (
-    <Tag className={className} aria-label={children}>
-      {words.map((word, idx) => (
-        <motion.span
-          key={`${word}-${idx}`}
-          aria-hidden="true"
-          className="inline-block mr-[0.26em] last:mr-0 will-change-transform"
-          initial={
-            prefersReduced
-              ? { opacity: 1, y: 0, filter: 'blur(0px)' }
-              : { opacity: 0, y: 18, filter: 'blur(8px)' }
-          }
-          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          transition={{
-            duration: prefersReduced ? 0 : 0.72,
-            delay: prefersReduced ? 0 : delay + idx * stagger,
-            ease: [0.22, 1, 0.36, 1],
-          }}
-        >
-          {word}
-        </motion.span>
-      ))}
+    <Tag
+      className={className}
+      initial={prefersReduced ? false : { y: 10 }}
+      animate={{ y: 0 }}
+      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+    >
+      {children}
     </Tag>
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/* 2. InView (Motion-Primitives style restrained viewport reveal)             */
+/* 2. InView (Restrained transform + opacity viewport reveal)                 */
 /* -------------------------------------------------------------------------- */
 interface InViewProps {
   children: ReactNode;
@@ -83,7 +65,7 @@ export function InView({
   children,
   className,
   delay = 0,
-  y = 20,
+  y = 16,
 }: InViewProps) {
   const prefersReduced = useReducedMotion();
 
@@ -94,7 +76,7 @@ export function InView({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 'some' }}
       transition={{
-        duration: prefersReduced ? 0 : 0.72,
+        duration: prefersReduced ? 0 : 0.65,
         delay: prefersReduced ? 0 : delay,
         ease: [0.22, 1, 0.36, 1],
       }}
@@ -105,7 +87,7 @@ export function InView({
 }
 
 /* -------------------------------------------------------------------------- */
-/* 3. Magnetic (Motion-Primitives subtle pointer attraction on desktop)       */
+/* 3. Magnetic (Desktop fine-pointer only; zero transform overhead on mobile) */
 /* -------------------------------------------------------------------------- */
 interface MagneticProps {
   children: ReactNode;
@@ -116,22 +98,25 @@ interface MagneticProps {
 export function Magnetic({
   children,
   className,
-  intensity = 0.18,
+  intensity = 0.16,
 }: MagneticProps) {
   const ref = useRef<HTMLDivElement>(null);
   const prefersReduced = useReducedMotion();
+  const [finePointer] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(pointer: fine)').matches
+      : false
+  );
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const springX = useSpring(x, { stiffness: 260, damping: 22 });
   const springY = useSpring(y, { stiffness: 260, damping: 22 });
 
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
-    if (prefersReduced || !ref.current) return;
+    if (prefersReduced || !finePointer || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    x.set((e.clientX - centerX) * intensity);
-    y.set((e.clientY - centerY) * intensity);
+    x.set((e.clientX - (rect.left + rect.width / 2)) * intensity);
+    y.set((e.clientY - (rect.top + rect.height / 2)) * intensity);
   };
 
   const handleMouseLeave = () => {
@@ -139,12 +124,16 @@ export function Magnetic({
     y.set(0);
   };
 
+  if (!finePointer || prefersReduced) {
+    return <div className={cn('inline-block', className)}>{children}</div>;
+  }
+
   return (
     <motion.div
       ref={ref}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      style={prefersReduced ? undefined : { x: springX, y: springY }}
+      style={{ x: springX, y: springY }}
       className={cn('inline-block', className)}
     >
       {children}
@@ -153,7 +142,7 @@ export function Magnetic({
 }
 
 /* -------------------------------------------------------------------------- */
-/* 4. Spotlight (Motion-Primitives subtle warm champagne radial glow)         */
+/* 4. Spotlight (Desktop hover glow)                                          */
 /* -------------------------------------------------------------------------- */
 interface SpotlightProps {
   children: ReactNode;
@@ -199,7 +188,7 @@ export function Spotlight({
 }
 
 /* -------------------------------------------------------------------------- */
-/* 5. AnimatedBackground (Motion-Primitives shared layoutId hover/active pill) */
+/* 5. AnimatedBackground                                                      */
 /* -------------------------------------------------------------------------- */
 interface AnimatedBackgroundProps {
   children: ReactElement<{
@@ -257,7 +246,7 @@ export function AnimatedBackground({
                 <motion.span
                   layoutId={`anim-bg-${uniqueId}`}
                   transition={prefersReduced ? { duration: 0 } : transition}
-                  className="pointer-events-none absolute inset-0 -z-10 rounded-lg bg-gold/18 border border-gold/35"
+                  className="pointer-events-none absolute inset-0 -z-10 rounded-lg border border-gold/35 bg-gold/18"
                 />
               )}
               {child.props.children}
@@ -270,7 +259,7 @@ export function AnimatedBackground({
 }
 
 /* -------------------------------------------------------------------------- */
-/* 6. TextLoop (Motion-Primitives rotating editorial accent words)            */
+/* 6. TextLoop                                                                */
 /* -------------------------------------------------------------------------- */
 interface TextLoopProps {
   items: string[];
@@ -304,10 +293,10 @@ export function TextLoop({
       <AnimatePresence mode="wait">
         <motion.span
           key={items[idx]}
-          initial={{ y: 14, opacity: 0 }}
+          initial={{ y: 10, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          exit={{ y: -14, opacity: 0 }}
-          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          exit={{ y: -10, opacity: 0 }}
+          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
           className="inline-block"
         >
           {items[idx]}
@@ -318,7 +307,7 @@ export function TextLoop({
 }
 
 /* -------------------------------------------------------------------------- */
-/* 7. ScrollProgress (Motion-Primitives top hairline scroll indicator)        */
+/* 7. ScrollProgress                                                          */
 /* -------------------------------------------------------------------------- */
 export function ScrollProgress() {
   const { scrollYProgress } = useScroll();
@@ -341,7 +330,7 @@ export function ScrollProgress() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* 8. Cursor (Desktop-only subtle custom cursor, disabled on touch/reduced)   */
+/* 8. DesktopCursor (Desktop fine-pointer only)                               */
 /* -------------------------------------------------------------------------- */
 export function DesktopCursor() {
   const prefersReduced = useReducedMotion();

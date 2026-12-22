@@ -1,113 +1,19 @@
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { CheckCircle2, Send } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { CAFE_INFO } from '../../data/cafe';
-import { InView, Magnetic } from '../motion/MotionPrimitives';
+import { InView } from '../motion/MotionPrimitives';
 import { InstagramIcon } from '../ui/InstagramIcon';
-
-const INDIAN_PHONE_REGEX = /^(\+91[\s-]?)?[6-9]\d{9}$/;
-
-const enquirySchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(2, 'Please enter your name (at least 2 characters).')
-    .max(80, 'Name must be under 80 characters.'),
-  email: z
-    .string()
-    .trim()
-    .email('Please enter a valid email address.')
-    .max(120, 'Email must be under 120 characters.'),
-  phone: z
-    .string()
-    .trim()
-    .optional()
-    .refine(
-      (val) => !val || INDIAN_PHONE_REGEX.test(val),
-      'Enter a valid 10-digit Indian mobile number (e.g. +91 9876543210).'
-    ),
-  message: z
-    .string()
-    .trim()
-    .min(10, 'Please share a short note (at least 10 characters).')
-    .max(600, 'Message must be under 600 characters.'),
-  consent: z.boolean().refine((v) => v === true, {
-    message: 'Please accept our Privacy Policy to send an enquiry.',
-  }),
-  companyWebsite: z.string().max(0).optional(),
-});
-
-type EnquiryValues = z.infer<typeof enquirySchema>;
 
 interface EnquirySectionProps {
   onOpenPrivacy: () => void;
 }
 
+/**
+ * Concept Preview Enquiry Section:
+ * Real form submission & visitor data collection are disabled while this site
+ * is an unofficial concept preview. Visitors are directed to @glimmerpune for
+ * official café enquiries, or the designer's contact for concept feedback.
+ */
 export function EnquirySection({ onOpenPrivacy }: EnquirySectionProps) {
-  const [submitted, setSubmitted] = useState(false);
-  const [rateLimited, setRateLimited] = useState(false);
-  const [lastSubmitMs, setLastSubmitMs] = useState(0);
-
-  const formEndpoint = import.meta.env.VITE_FORMSPREE_ENDPOINT as
-    | string
-    | undefined;
-
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors, isSubmitting },
-  } = useForm<EnquiryValues>({
-    resolver: zodResolver(enquirySchema),
-    defaultValues: {
-      name: '',
-      email: '',
-      phone: '',
-      message: '',
-      consent: false,
-      companyWebsite: '',
-    },
-  });
-
-  const onSubmit = async (data: EnquiryValues) => {
-    if (data.companyWebsite && data.companyWebsite.length > 0) return;
-
-    const now = window.performance.now();
-    if (lastSubmitMs > 0 && now - lastSubmitMs < 15_000) {
-      setRateLimited(true);
-      return;
-    }
-    setRateLimited(false);
-    setLastSubmitMs(now);
-
-    if (formEndpoint) {
-      const res = await fetch(formEndpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          name: data.name,
-          email: data.email,
-          phone: data.phone || 'Not provided',
-          message: data.message,
-        }),
-      });
-      if (!res.ok) {
-        throw new Error('Submission failed');
-      }
-      setSubmitted(true);
-      reset();
-      return;
-    }
-
-    setSubmitted(true);
-    reset();
-  };
-
   return (
     <section
       id="enquire"
@@ -117,221 +23,114 @@ export function EnquirySection({ onOpenPrivacy }: EnquirySectionProps) {
         <InView className="lg:col-span-5">
           <div className="mb-4 flex items-center gap-3 text-xs font-medium tracking-[0.2em] text-berry uppercase">
             <span aria-hidden="true" className="h-px w-8 bg-gold" />
-            <span>Say Hello</span>
+            <span>Concept Preview · Demo Only</span>
           </div>
           <h2 className="font-serif text-[clamp(2rem,3.6vw,3.1rem)] font-normal leading-[1.08] text-ink">
-            Group mornings, pop-ups &amp; enquiries
+            Connect with Glimmer officially
           </h2>
           <p className="mt-5 max-w-[55ch] text-sm leading-relaxed text-muted sm:text-base">
-            Planning a courtside coffee morning, private gathering, or brand
-            collaboration in Pune? Send us a note or reach out directly on
+            This is an unofficial concept preview, so form submissions and
+            visitor data collection are disabled. For official café updates or
+            enquiries, reach out directly to {CAFE_INFO.instagramHandle} on
             Instagram.
           </p>
 
-          <div className="mt-8">
+          <div className="mt-8 flex flex-wrap gap-3">
             <a
               href={CAFE_INFO.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-2.5 rounded-lg border border-maroon/20 bg-sand/75 px-5 py-3 text-xs font-medium tracking-[0.08em] text-maroon uppercase transition-colors hover:border-gold"
+              className="inline-flex min-h-[44px] items-center gap-2.5 rounded-lg bg-maroon px-5 py-3 text-xs font-medium tracking-[0.08em] text-cream uppercase transition-colors hover:bg-berry"
             >
               <InstagramIcon className="h-4 w-4 text-gold" strokeWidth={1.6} />
-              <span>DM {CAFE_INFO.instagramHandle}</span>
+              <span>Official Instagram {CAFE_INFO.instagramHandle}</span>
             </a>
           </div>
         </InView>
 
         <InView delay={0.1} className="lg:col-span-7">
-          {submitted ? (
-            <div
-              role="status"
-              className="rounded-2xl border border-gold/45 bg-sand/70 p-8 text-ink sm:p-10"
-            >
-              <CheckCircle2 className="h-8 w-8 text-maroon" strokeWidth={1.5} />
-              <h3 className="mt-4 font-serif text-3xl text-ink">
-                {formEndpoint
-                  ? 'Thank you — message received.'
-                  : 'Ready to connect.'}
-              </h3>
-              <p className="mt-3 max-w-[55ch] text-sm leading-relaxed text-muted">
-                {formEndpoint
-                  ? 'We have received your note and will get back to you soon.'
-                  : 'Direct email delivery is not yet connected on this site. Please message us on @glimmerpune on Instagram for the fastest reply.'}
+          <div className="space-y-5 rounded-2xl border border-maroon/15 bg-sand/65 p-6 shadow-[0_10px_32px_rgba(31,18,24,0.06)] sm:p-8">
+            <div className="flex items-start gap-3 rounded-xl border border-gold/45 bg-cream/90 p-4 text-xs leading-relaxed text-ink">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-maroon" />
+              <p>
+                <strong>Demo only:</strong> Interactive enquiry fields are
+                disabled in this unofficial concept preview. No visitor data is
+                collected or sent on behalf of Glimmer Coffee Bar. Concept
+                feedback: [TODO: your email/WhatsApp].
               </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <a
-                  href={CAFE_INFO.instagramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-maroon px-5 py-2.5 text-xs font-medium tracking-[0.08em] text-cream uppercase hover:bg-berry"
-                >
-                  <InstagramIcon className="h-4 w-4 text-gold" />
-                  <span>Message @glimmerpune</span>
-                </a>
-                <button
-                  type="button"
-                  onClick={() => setSubmitted(false)}
-                  className="min-h-[44px] rounded-lg border border-maroon/20 px-5 py-2.5 text-xs font-medium tracking-[0.08em] text-ink uppercase hover:border-gold"
-                >
-                  Send another note
-                </button>
-              </div>
             </div>
-          ) : (
-            <form
-              onSubmit={handleSubmit(onSubmit)}
-              noValidate
-              className="space-y-5 rounded-2xl border border-maroon/15 bg-sand/65 p-6 shadow-[0_10px_32px_rgba(31,18,24,0.06)] sm:p-8"
-            >
-              <div className="hidden" aria-hidden="true">
-                <label htmlFor="companyWebsite">Company Website</label>
-                <input
-                  id="companyWebsite"
-                  type="text"
-                  tabIndex={-1}
-                  autoComplete="off"
-                  {...register('companyWebsite')}
-                />
-              </div>
 
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <fieldset disabled className="space-y-4 opacity-70">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label
-                    htmlFor="enquiry-name"
+                    htmlFor="demo-name"
                     className="block text-xs font-medium tracking-[0.12em] text-ink uppercase"
                   >
-                    Name *
+                    Name
                   </label>
                   <input
-                    id="enquiry-name"
+                    id="demo-name"
                     type="text"
-                    autoComplete="name"
-                    {...register('name')}
-                    aria-invalid={Boolean(errors.name)}
-                    className="mt-2 w-full rounded-lg border border-maroon/20 bg-cream px-4 py-3 text-sm text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
-                    placeholder="Your name"
+                    readOnly
+                    placeholder="Demo only — disabled"
+                    className="mt-2 w-full rounded-lg border border-maroon/20 bg-cream px-4 py-3 text-sm text-ink"
                   />
-                  {errors.name && (
-                    <p role="alert" className="mt-1.5 text-xs text-maroon">
-                      {errors.name.message}
-                    </p>
-                  )}
                 </div>
-
                 <div>
                   <label
-                    htmlFor="enquiry-email"
+                    htmlFor="demo-email"
                     className="block text-xs font-medium tracking-[0.12em] text-ink uppercase"
                   >
-                    Email *
+                    Email
                   </label>
                   <input
-                    id="enquiry-email"
+                    id="demo-email"
                     type="email"
-                    autoComplete="email"
-                    {...register('email')}
-                    aria-invalid={Boolean(errors.email)}
-                    className="mt-2 w-full rounded-lg border border-maroon/20 bg-cream px-4 py-3 text-sm text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
-                    placeholder="you@example.com"
+                    readOnly
+                    placeholder="Demo only — disabled"
+                    className="mt-2 w-full rounded-lg border border-maroon/20 bg-cream px-4 py-3 text-sm text-ink"
                   />
-                  {errors.email && (
-                    <p role="alert" className="mt-1.5 text-xs text-maroon">
-                      {errors.email.message}
-                    </p>
-                  )}
                 </div>
               </div>
 
               <div>
                 <label
-                  htmlFor="enquiry-phone"
+                  htmlFor="demo-message"
                   className="block text-xs font-medium tracking-[0.12em] text-ink uppercase"
                 >
-                  Mobile (Optional · India +91)
-                </label>
-                <input
-                  id="enquiry-phone"
-                  type="tel"
-                  autoComplete="tel"
-                  {...register('phone')}
-                  aria-invalid={Boolean(errors.phone)}
-                  className="mt-2 w-full rounded-lg border border-maroon/20 bg-cream px-4 py-3 text-sm text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
-                  placeholder="+91 98765 43210"
-                />
-                {errors.phone && (
-                  <p role="alert" className="mt-1.5 text-xs text-maroon">
-                    {errors.phone.message}
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <label
-                  htmlFor="enquiry-message"
-                  className="block text-xs font-medium tracking-[0.12em] text-ink uppercase"
-                >
-                  Message *
+                  Message
                 </label>
                 <textarea
-                  id="enquiry-message"
-                  rows={4}
-                  {...register('message')}
-                  aria-invalid={Boolean(errors.message)}
-                  className="mt-2 w-full rounded-lg border border-maroon/20 bg-cream px-4 py-3 text-sm text-ink placeholder:text-muted/60 focus:border-gold focus:outline-none"
-                  placeholder="Tell us what you have in mind..."
+                  id="demo-message"
+                  rows={3}
+                  readOnly
+                  placeholder="Demo only — no submissions accepted on this preview"
+                  className="mt-2 w-full rounded-lg border border-maroon/20 bg-cream px-4 py-3 text-sm text-ink"
                 />
-                {errors.message && (
-                  <p role="alert" className="mt-1.5 text-xs text-maroon">
-                    {errors.message.message}
-                  </p>
-                )}
               </div>
 
-              <div>
-                <label className="flex min-h-[44px] cursor-pointer items-start gap-3 text-xs leading-relaxed text-muted">
-                  <input
-                    type="checkbox"
-                    {...register('consent')}
-                    className="mt-1 h-4 w-4 rounded border-maroon/30 accent-maroon"
-                  />
-                  <span>
-                    I consent to {CAFE_INFO.brandName} processing my details to
-                    respond to this enquiry in accordance with the{' '}
-                    <button
-                      type="button"
-                      onClick={onOpenPrivacy}
-                      className="underline decoration-gold underline-offset-2 hover:text-ink"
-                    >
-                      Privacy Policy
-                    </button>
-                    .
-                  </span>
-                </label>
-                {errors.consent && (
-                  <p role="alert" className="mt-1 text-xs text-maroon">
-                    {errors.consent.message}
-                  </p>
-                )}
-              </div>
+              <button
+                type="button"
+                disabled
+                className="inline-flex min-h-[44px] cursor-not-allowed items-center justify-center rounded-lg bg-maroon/60 px-6 py-3 text-xs font-medium tracking-[0.1em] text-cream uppercase"
+              >
+                Demo Only — Submissions Disabled
+              </button>
+            </fieldset>
 
-              {rateLimited && (
-                <p role="alert" className="text-xs text-maroon">
-                  Please wait a few seconds before submitting again.
-                </p>
-              )}
-
-              <Magnetic>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-lg bg-maroon px-7 py-3.5 text-xs font-medium tracking-[0.1em] text-cream uppercase transition-colors hover:bg-berry disabled:opacity-60"
-                >
-                  <Send className="h-3.5 w-3.5 text-gold" />
-                  <span>{isSubmitting ? 'Sending…' : 'Send Enquiry'}</span>
-                </button>
-              </Magnetic>
-            </form>
-          )}
+            <p className="text-xs text-muted">
+              Read our{' '}
+              <button
+                type="button"
+                onClick={onOpenPrivacy}
+                className="underline decoration-gold underline-offset-2 hover:text-ink"
+              >
+                Privacy Policy
+              </button>{' '}
+              notice.
+            </p>
+          </div>
         </InView>
       </div>
     </section>

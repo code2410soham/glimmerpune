@@ -20,8 +20,9 @@ function ReviewCard({ review }: { review: GoogleReview }) {
       <div>
         <div className="mb-4 flex items-center justify-between gap-3">
           <div
-            className="flex items-center gap-1"
+            role="img"
             aria-label={`${review.rating} out of 5 stars`}
+            className="flex items-center gap-1"
           >
             {Array.from({ length: 5 }).map((_, i) => (
               <Star
@@ -94,7 +95,7 @@ export function ReviewsSection() {
               rel="noopener noreferrer"
               className="group inline-flex min-h-[44px] items-center gap-2.5 whitespace-nowrap rounded-xl border border-blush/25 bg-ink/35 px-4 py-2.5 transition-colors hover:border-gold"
             >
-              <div className="flex items-center gap-0.5" aria-hidden="true">
+              <div role="img" aria-label="5 out of 5 stars" className="flex items-center gap-0.5">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <Star key={i} className="h-3.5 w-3.5 fill-gold text-gold" />
                 ))}

@@ -101,8 +101,19 @@ export function Footer({ onOpenPrivacy, onOpenTerms }: FooterProps) {
           </div>
         </div>
 
+        {/* Unofficial Concept Disclaimer */}
+        <div className="mt-12 rounded-xl border border-blush/20 bg-ink/30 p-5 text-xs leading-relaxed text-sand/85">
+          <p>
+            This website is an independent, unofficial concept design and is not
+            affiliated with, authorised or endorsed by Glimmer Coffee Bar. All
+            trademarks, logos, images, videos and reviews belong to their
+            respective owners. Reviews shown are from public Google listings.
+            Contact: [TODO: your email/WhatsApp].
+          </p>
+        </div>
+
         {/* Bottom Legal Line */}
-        <div className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-blush/20 pt-7 text-xs text-sand/80 sm:flex-row sm:items-center">
+        <div className="mt-8 flex flex-col items-start justify-between gap-4 border-t border-blush/20 pt-7 text-xs text-sand/80 sm:flex-row sm:items-center">
           <p>
             © {CURRENT_YEAR} {CAFE_INFO.brandName} · Pune
           </p>

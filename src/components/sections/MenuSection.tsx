@@ -66,7 +66,7 @@ export function MenuSection() {
               <span aria-hidden="true" className="h-px w-8 bg-gold" />
               <span>Signature Menu &amp; Specials</span>
             </div>
-            <h2 className="font-serif text-[clamp(2.2rem,4.2vw,3.6rem)] font-normal leading-[1.06] text-cream">
+            <h2 className="font-serif text-[clamp(1.75rem,6vw,3rem)] font-normal leading-[1.08] text-cream text-balance">
               Pours crafted for every mood
             </h2>
             <p className="mt-4 max-w-[62ch] text-sm leading-relaxed text-sand sm:text-base">
@@ -80,14 +80,14 @@ export function MenuSection() {
             onValueChange={(val) =>
               setActiveTab(val as (typeof MENU_TABS)[number])
             }
-            className="flex flex-wrap gap-1.5 rounded-xl border border-blush/20 bg-ink/35 p-1.5"
+            className="flex max-w-full flex-nowrap gap-1 overflow-x-auto rounded-xl border border-blush/20 bg-ink/35 p-1.5"
           >
             {MENU_TABS.map((tab) => (
               <button
                 key={tab}
                 data-id={tab}
                 type="button"
-                className={`min-h-[40px] whitespace-nowrap rounded-lg px-4 py-2 text-xs font-medium tracking-[0.06em] uppercase transition-colors ${
+                className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-medium tracking-[0.06em] uppercase transition-colors ${
                   activeTab === tab
                     ? 'text-cream'
                     : 'text-sand/80 hover:text-cream'
@@ -138,8 +138,7 @@ export function MenuSection() {
                 <button
                   type="button"
                   onClick={() => setSelectedIndex(index)}
-                  aria-label={`View full poster: ${poster.title}`}
-                  className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-blush/20 bg-ink/35 p-2.5 text-left transition-all duration-500 hover:-translate-y-1 hover:rotate-[0.4deg] hover:border-gold/60 hover:shadow-[0_18px_40px_rgba(0,0,0,0.32)] focus-visible:outline-gold"
+                  className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-blush/20 bg-ink/35 p-2.5 text-left transition-transform duration-500 hover:-translate-y-1 hover:border-gold/60 focus-visible:outline-gold"
                 >
                   <div className="relative flex w-full items-center justify-center overflow-hidden rounded-xl bg-ink/60">
                     <img
