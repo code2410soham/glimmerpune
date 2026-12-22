@@ -1,0 +1,16 @@
+{
+  "name": "Glimmer Coffee Bar — Pune",
+  "short_name": "Glimmer",
+  "description": "A little of this. A little of that. A lot of Glimmer.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F0E7",
+  "theme_color": "#4D192B",
+  "icons": [
+    {
+      "src": "/media/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
