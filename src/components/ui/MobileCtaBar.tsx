@@ -1,8 +1,10 @@
 import { MapPin, Phone } from 'lucide-react';
+import { FORCE_DESKTOP_ON_MOBILE } from '../../config';
 import { CAFE_INFO } from '../../data/cafe';
 import { InstagramIcon } from './InstagramIcon';
 
 export function MobileCtaBar() {
+  if (FORCE_DESKTOP_ON_MOBILE) return null;
   return (
     <nav
       aria-label="Quick mobile actions"

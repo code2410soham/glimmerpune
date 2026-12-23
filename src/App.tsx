@@ -54,7 +54,7 @@ function NotFoundView() {
   return (
     <div className="min-h-screen bg-cream text-ink">
       <DisclaimerTicker />
-      <main className="flex min-h-[calc(100dvh-44px)] flex-col items-center justify-center px-6 text-center">
+      <main className="flex min-h-[640px] flex-col items-center justify-center px-6 py-20 text-center">
         <img
           src={MEDIA_ASSETS.logo}
           alt={`${CAFE_INFO.brandName} logo`}

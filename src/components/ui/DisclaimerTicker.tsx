@@ -54,7 +54,7 @@ export function DisclaimerTicker() {
       <p className="sr-only">{STATIC_TEXT}</p>
 
       {/* Motion-reduced: static swipeable line; Standard: seamless infinite marquee */}
-      <div className="disclaimer-ticker-track flex w-max items-center text-[12px] font-medium tracking-[0.09em] uppercase">
+      <div className="disclaimer-ticker-track flex w-max items-center pl-5 text-[12px] font-medium tracking-[0.09em] uppercase">
         <TickerSegment />
         <TickerSegment isDuplicate />
       </div>

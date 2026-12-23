@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useReducedMotion } from 'framer-motion';
+import { FORCE_DESKTOP_ON_MOBILE } from '../config';
 import {
   VideoManagerContext,
   type ManagedEntry,
@@ -55,7 +56,9 @@ export function VideoManagerProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+    const isMobile =
+      !FORCE_DESKTOP_ON_MOBILE &&
+      window.matchMedia('(max-width: 767px)').matches;
     const maxConcurrent = isMobile ? 3 : 6;
     const viewportCenter = window.innerHeight / 2;
 

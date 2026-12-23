@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
+import { FORCE_DESKTOP_ON_MOBILE } from '../../config';
 import { useVideoManager } from '../../context/useVideoManager';
 
 export interface VideoBlockProps {
@@ -46,7 +47,7 @@ export function VideoBlock({
   } = useVideoManager();
 
   const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== 'undefined'
+    !FORCE_DESKTOP_ON_MOBILE && typeof window !== 'undefined'
       ? window.matchMedia('(max-width: 767px)').matches
       : false
   );
@@ -54,7 +55,7 @@ export function VideoBlock({
   const [reducedPlaying, setReducedPlaying] = useState(false);
 
   useEffect(() => {
-    if (!mobileSrc) return;
+    if (FORCE_DESKTOP_ON_MOBILE || !mobileSrc) return;
     const mq = window.matchMedia('(max-width: 767px)');
     const update = () => setIsMobile(mq.matches);
     mq.addEventListener('change', update);

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDownRight, MapPin, Pause, Play } from 'lucide-react';
 import { CAFE_INFO, HERO_LOOP_WORDS, MEDIA_ASSETS } from '../../data/cafe';
+import { FORCE_DESKTOP_ON_MOBILE } from '../../config';
 import { useVideoManager } from '../../context/useVideoManager';
 import { Magnetic, TextEffect, TextLoop } from '../motion/MotionPrimitives';
 
@@ -22,7 +23,7 @@ export function Hero() {
   const { prefersReduced, saveData } = useVideoManager();
 
   const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== 'undefined'
+    !FORCE_DESKTOP_ON_MOBILE && typeof window !== 'undefined'
       ? window.matchMedia('(max-width: 767px)').matches
       : false
   );
@@ -38,6 +39,7 @@ export function Hero() {
   const inViewRef = useRef(true);
 
   useEffect(() => {
+    if (FORCE_DESKTOP_ON_MOBILE) return;
     const mq = window.matchMedia('(max-width: 767px)');
     const update = () => setIsMobile(mq.matches);
     mq.addEventListener('change', update);
@@ -182,7 +184,7 @@ export function Hero() {
     <section
       id="top"
       ref={heroRef}
-      className="relative flex min-h-[100dvh] w-full items-end overflow-hidden bg-maroon"
+      className="relative flex h-[clamp(620px,56.25vw,820px)] w-full items-end overflow-hidden bg-maroon"
     >
       {/* Stacked A/B Hero Video Elements (full-bleed from top=0) */}
       <div className="absolute inset-0">
@@ -236,8 +238,8 @@ export function Hero() {
         />
       </div>
 
-      {/* Foreground Content (clears sticky navbar + ticker at top and MobileCtaBar at bottom) */}
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-24 pt-36 sm:px-8 sm:pb-20 sm:pt-40 lg:px-12 lg:pb-24">
+      {/* Foreground Content (clears sticky navbar + ticker at top, sits in lower frame) */}
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-14 pt-32 sm:px-8 sm:pb-16 sm:pt-36 lg:px-12 lg:pb-20">
         <div className="max-w-3xl">
           <div className="mb-4 flex flex-wrap items-center gap-3 text-xs tracking-[0.2em] text-blush uppercase">
             <span aria-hidden="true" className="h-px w-8 bg-gold" />
