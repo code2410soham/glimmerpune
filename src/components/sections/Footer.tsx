@@ -1,5 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { CAFE_INFO, MEDIA_ASSETS } from '../../data/cafe';
+import { AmbientToggle } from '../ui/AmbientToggle';
 import { InstagramIcon } from '../ui/InstagramIcon';
 
 const FOOTER_LINKS = [
@@ -49,7 +50,7 @@ export function Footer({ onOpenPrivacy, onOpenTerms }: FooterProps) {
               “{CAFE_INFO.tagline}”
             </p>
 
-            <div className="mt-6">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <a
                 href={CAFE_INFO.instagramUrl}
                 target="_blank"
@@ -60,6 +61,7 @@ export function Footer({ onOpenPrivacy, onOpenTerms }: FooterProps) {
                 <span>{CAFE_INFO.instagramHandle}</span>
                 <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
+              <AmbientToggle />
             </div>
           </div>
 

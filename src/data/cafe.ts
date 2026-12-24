@@ -114,6 +114,13 @@ export const MEDIA_ASSETS = {
       poster: '/media/herovideo2-poster.jpg',
       ariaLabel: 'Glimmer Coffee Bar courtside pours and café vibe',
     },
+    {
+      id: 'hero-3',
+      src: '/media/herovideo3.mp4',
+      mobileSrc: '/media/herovideo3-mobile.mp4',
+      poster: '/media/herovideo3-poster.jpg',
+      ariaLabel: 'Glimmer Coffee Bar atmosphere and specialty drinks',
+    },
   ],
   interiorVideo: '/media/interior1.mp4',
   interiorPoster: '/media/interior1-poster.jpg',

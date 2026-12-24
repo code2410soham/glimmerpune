@@ -138,6 +138,7 @@ p {
   from {
     transform: translate3d(0, 0, 0);
   }
+
   to {
     transform: translate3d(-50%, 0, 0);
   }
@@ -166,11 +167,29 @@ p {
   animation-play-state: paused;
 }
 
+@keyframes seasonal-fall {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.7;
+  }
+  88% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(14px, 100vh, 0);
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .disclaimer-ticker-group {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
+
   .disclaimer-ticker-track {
     animation: none;
     padding-inline: 1rem;
@@ -182,6 +201,7 @@ p {
   from {
     transform: translate3d(0, 0, 0);
   }
+
   to {
     transform: translate3d(-50%, 0, 0);
   }
@@ -191,6 +211,7 @@ p {
   from {
     transform: translate3d(-50%, 0, 0);
   }
+
   to {
     transform: translate3d(0, 0, 0);
   }
@@ -220,28 +241,43 @@ p {
 }
 
 .marquee-edge-fade {
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    black 7%,
-    black 93%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    black 7%,
-    black 93%,
-    transparent 100%
-  );
+  -webkit-mask-image: linear-gradient(to right,
+      transparent 0%,
+      black 7%,
+      black 93%,
+      transparent 100%);
+  mask-image: linear-gradient(to right,
+      transparent 0%,
+      black 7%,
+      black 93%,
+      transparent 100%);
+}
+
+@keyframes seasonal-fall {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.7;
+  }
+  88% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(14px, 100vh, 0);
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .animate-marquee,
   .review-track-left,
   .review-track-right {
     animation: none;
   }
+
   *,
   *::before,
   *::after {
@@ -255,13 +291,16 @@ p {
 ::-webkit-scrollbar {
   width: 8px;
 }
+
 ::-webkit-scrollbar-track {
   background: var(--bg-cream);
 }
+
 ::-webkit-scrollbar-thumb {
   background: rgba(77, 25, 43, 0.35);
   border-radius: 4px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: var(--brand-maroon);
 }

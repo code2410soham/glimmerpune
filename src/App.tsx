@@ -4,16 +4,33 @@ import Lenis from 'lenis';
 import { VideoManagerProvider } from './context/VideoManagerContext';
 import { Navbar } from './components/sections/Navbar';
 import { Hero } from './components/sections/Hero';
+import { TodaysSpecialsStrip } from './components/sections/TodaysSpecialsStrip';
+import { RightNowStrip } from './components/sections/RightNowStrip';
 import { MarqueeStrip } from './components/ui/MarqueeStrip';
+import { CourtsideDivider } from './components/ui/CourtsideDivider';
 import { MenuSection } from './components/sections/MenuSection';
 import { DesktopCursor, ScrollProgress } from './components/motion/MotionPrimitives';
 import { MobileCtaBar } from './components/ui/MobileCtaBar';
 import { DisclaimerTicker } from './components/ui/DisclaimerTicker';
 import { ScrollToTop } from './components/ui/ScrollToTop';
-type LegalDocType = 'privacy' | 'terms' | null;
+import { SparkleLayer } from './components/ui/SparkleLayer';
+import { SeasonalOverlay } from './components/ui/SeasonalOverlay';
+import { MiniLoader } from './components/ui/MiniLoader';
 import { CAFE_INFO, MEDIA_ASSETS } from './data/cafe';
 
-// Code-split below-the-fold sections for smaller initial JS & faster mobile LCP
+type LegalDocType = 'privacy' | 'terms' | null;
+
+// Code-split below-the-fold sections & features
+const DrinkBuilder = lazy(() =>
+  import('./components/sections/DrinkBuilder').then((m) => ({
+    default: m.DrinkBuilder,
+  }))
+);
+const PouroverTimeline = lazy(() =>
+  import('./components/sections/PouroverTimeline').then((m) => ({
+    default: m.PouroverTimeline,
+  }))
+);
 const AboutSection = lazy(() =>
   import('./components/sections/AboutSection').then((m) => ({
     default: m.AboutSection,
@@ -84,6 +101,8 @@ function NotFoundView() {
 
 export function App() {
   const [legalDoc, setLegalDoc] = useState<LegalDocType>(null);
+  const [heroReady, setHeroReady] = useState(false);
+
   const isKnownRoute =
     window.location.pathname === '/' ||
     window.location.pathname === '/index.html';
@@ -93,7 +112,6 @@ export function App() {
       '(prefers-reduced-motion: reduce)'
     ).matches;
     const isTouch = window.matchMedia('(pointer: coarse)').matches;
-    // Skip Lenis smooth-scroll hijacking on mobile touch & reduced-motion for native scroll perf
     if (prefersReduced || isTouch) return;
 
     const lenis = new Lenis({
@@ -142,8 +160,11 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <VideoManagerProvider>
         <div className="grain-surface min-h-screen bg-cream text-ink">
+          <MiniLoader readyToDismiss={heroReady} />
           <ScrollProgress />
           <DesktopCursor />
+          <SparkleLayer />
+          <SeasonalOverlay />
 
           <a
             href="#main-content"
@@ -155,10 +176,17 @@ export function App() {
           <Navbar />
 
           <main id="main-content">
-            <Hero />
+            <Hero onHeroReady={() => setHeroReady(true)} />
+            <TodaysSpecialsStrip />
+            <RightNowStrip />
             <MarqueeStrip />
+            <CourtsideDivider />
             <MenuSection />
             <Suspense fallback={<div className="min-h-[300px] bg-cream" />}>
+              <DrinkBuilder />
+              <CourtsideDivider />
+              <PouroverTimeline />
+              <CourtsideDivider />
               <AboutSection />
               <ReviewsSection />
               <VisitSection />

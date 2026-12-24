@@ -2,41 +2,39 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDownRight, MapPin, Pause, Play } from 'lucide-react';
 import { CAFE_INFO, HERO_LOOP_WORDS, MEDIA_ASSETS } from '../../data/cafe';
 import { FORCE_DESKTOP_ON_MOBILE } from '../../config';
+import { FEATURES } from '../../config/features';
+import { getActiveSeason } from '../../data/season';
+import { getTimeAwareState, type TimeAwareState } from '../../lib/hours';
 import { useVideoManager } from '../../context/useVideoManager';
 import { Magnetic, TextEffect, TextLoop } from '../motion/MotionPrimitives';
 
 const PLAYLIST = MEDIA_ASSETS.heroPlaylist;
 
 /**
- * True stacked A/B looping Hero video playlist:
- * herovideo.mp4 -> herovideo2.mp4 -> herovideo.mp4 ... forever
- * with ~0.8s crossfade via timeupdate (duration - 0.8s) + ended fallback.
- * Never uses the `loop` attribute. Resumes on visibilitychange, pageshow,
- * orientationchange, and scroll-back.
+ * Clean 16:9 framed Hero video stage (max-w-[1440px] centered on bg-cream):
+ * - ZERO text, gradients, or tints overlaid on the video
+ * - Play/Pause & reel indicator dots sit cleanly BELOW the video stage
+ * - 2-col editorial text block below with time-aware greeting, seasonal greeting,
+ *   live Open/Closed badge (aria-live="polite"), and CTAs
+ * - Stacked A/B playlist (herovideo -> herovideo2 -> herovideo) with 0.8s crossfade
  */
-export function Hero() {
-  const heroRef = useRef<HTMLElement>(null);
+export function Hero({ onHeroReady }: { onHeroReady?: () => void }) {
+  const stageRef = useRef<HTMLDivElement>(null);
   const videoRefs = useRef<[HTMLVideoElement | null, HTMLVideoElement | null]>([
     null,
     null,
   ]);
   const { prefersReduced, saveData } = useVideoManager();
 
+  const [activeSlot, setActiveSlot] = useState<0 | 1>(0);
+  const [slotClip, setSlotClip] = useState<[number, number]>([0, 1 % PLAYLIST.length]);
+  const [isPlaying, setIsPlaying] = useState(() => !prefersReduced && !saveData);
+  const [tapToPlay, setTapToPlay] = useState(false);
   const [isMobile, setIsMobile] = useState(() =>
     !FORCE_DESKTOP_ON_MOBILE && typeof window !== 'undefined'
       ? window.matchMedia('(max-width: 767px)').matches
       : false
   );
-
-  // `activeSlot` (0 = A, 1 = B), `slotClip` holds the playlist index loaded in each slot
-  const [activeSlot, setActiveSlot] = useState<0 | 1>(0);
-  const [slotClip, setSlotClip] = useState<[number, number]>([0, 1]);
-  const [reducedPlaying, setReducedPlaying] = useState(false);
-  const [tapToPlay, setTapToPlay] = useState(false);
-
-  const transitioningRef = useRef(false);
-  const activeSlotRef = useRef<0 | 1>(0);
-  const inViewRef = useRef(true);
 
   useEffect(() => {
     if (FORCE_DESKTOP_ON_MOBILE) return;
@@ -46,13 +44,27 @@ export function Hero() {
     return () => mq.removeEventListener('change', update);
   }, []);
 
-  const getSrc = useCallback(
-    (clipIdx: number) => {
-      const clip = PLAYLIST[clipIdx % PLAYLIST.length];
-      return isMobile ? clip.mobileSrc : clip.src;
-    },
-    [isMobile]
+  const [timeState, setTimeState] = useState<TimeAwareState | null>(() =>
+    FEATURES.timeAware && typeof window !== 'undefined'
+      ? getTimeAwareState()
+      : null
   );
+  const [seasonGreeting] = useState<string | null>(() =>
+    FEATURES.seasonal && typeof window !== 'undefined'
+      ? getActiveSeason()?.greeting ?? null
+      : null
+  );
+
+  const transitioningRef = useRef(false);
+  const activeSlotRef = useRef<0 | 1>(0);
+  const inViewRef = useRef(true);
+  const manualPauseRef = useRef(false);
+
+  useEffect(() => {
+    if (!FEATURES.timeAware) return;
+    const id = window.setInterval(() => setTimeState(getTimeAwareState()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const safePlay = useCallback(async (el: HTMLVideoElement | null) => {
     if (!el) return;
@@ -61,15 +73,19 @@ export function Hero() {
     try {
       await el.play();
       setTapToPlay(false);
+      setIsPlaying(true);
     } catch (err) {
       if (err instanceof DOMException && err.name === 'NotAllowedError') {
         setTapToPlay(true);
+        setIsPlaying(false);
       }
     }
   }, []);
 
   const advancePlaylist = useCallback(() => {
-    if (transitioningRef.current || prefersReduced || saveData) return;
+    if (transitioningRef.current || prefersReduced || saveData || manualPauseRef.current) {
+      return;
+    }
     transitioningRef.current = true;
 
     const currentSlot = activeSlotRef.current;
@@ -85,11 +101,8 @@ export function Hero() {
     activeSlotRef.current = nextSlot;
     setActiveSlot(nextSlot);
 
-    // After 800ms crossfade completes, pause old slot and preload the following clip
     window.setTimeout(() => {
-      if (currentVideo) {
-        currentVideo.pause();
-      }
+      if (currentVideo) currentVideo.pause();
       setSlotClip((prev) => {
         const nextClipIdx = (prev[nextSlot] + 1) % PLAYLIST.length;
         const updated: [number, number] = [...prev] as [number, number];
@@ -101,14 +114,15 @@ export function Hero() {
   }, [prefersReduced, saveData, safePlay]);
 
   useEffect(() => {
-    const heroEl = heroRef.current;
-    if (!heroEl) return;
+    const stageEl = stageRef.current;
+    if (!stageEl) return;
 
     const syncActive = () => {
       const activeVideo = videoRefs.current[activeSlotRef.current];
       if (!activeVideo) return;
-      if (prefersReduced || saveData) {
+      if (prefersReduced || saveData || manualPauseRef.current) {
         activeVideo.pause();
+        setIsPlaying(false);
         return;
       }
       if (inViewRef.current && document.visibilityState === 'visible') {
@@ -127,30 +141,26 @@ export function Hero() {
       },
       { threshold: 0.05 }
     );
-    observer.observe(heroEl);
+    observer.observe(stageEl);
 
-    const onOrientation = () => syncActive();
     document.addEventListener('visibilitychange', syncActive);
     window.addEventListener('pageshow', syncActive);
-    window.addEventListener('orientationchange', onOrientation);
+    window.addEventListener('orientationchange', syncActive);
 
-    // Initial play
     syncActive();
 
     return () => {
       observer.disconnect();
       document.removeEventListener('visibilitychange', syncActive);
       window.removeEventListener('pageshow', syncActive);
-      window.removeEventListener('orientationchange', onOrientation);
+      window.removeEventListener('orientationchange', syncActive);
     };
   }, [prefersReduced, saveData, safePlay]);
 
   const handleTimeUpdate = (slot: 0 | 1) => {
     if (slot !== activeSlotRef.current || transitioningRef.current) return;
     const video = videoRefs.current[slot];
-    if (!video || !Number.isFinite(video.duration) || video.duration <= 1.2) {
-      return;
-    }
+    if (!video || !Number.isFinite(video.duration) || video.duration <= 1.2) return;
     if (video.currentTime >= video.duration - 0.8) {
       advancePlaylist();
     }
@@ -161,20 +171,16 @@ export function Hero() {
     advancePlaylist();
   };
 
-  const handleTapToPlay = () => {
-    const activeVideo = videoRefs.current[activeSlotRef.current];
-    void safePlay(activeVideo);
-  };
-
-  const toggleReducedPlayback = () => {
+  const togglePlayback = () => {
     const activeVideo = videoRefs.current[activeSlotRef.current];
     if (!activeVideo) return;
-    if (reducedPlaying) {
+    if (isPlaying) {
+      manualPauseRef.current = true;
       activeVideo.pause();
-      setReducedPlaying(false);
+      setIsPlaying(false);
     } else {
+      manualPauseRef.current = false;
       void safePlay(activeVideo);
-      setReducedPlaying(true);
     }
   };
 
@@ -183,143 +189,81 @@ export function Hero() {
   return (
     <section
       id="top"
-      ref={heroRef}
-      className="relative flex h-[clamp(620px,56.25vw,820px)] w-full items-end overflow-hidden bg-maroon"
+      className="bg-cream pb-14 pt-28 text-ink sm:pb-20 sm:pt-32"
     >
-      {/* Stacked A/B Hero Video Elements (full-bleed from top=0) */}
-      <div className="absolute inset-0">
-        {([0, 1] as const).map((slot) => {
-          const clipIdx = slotClip[slot];
-          const clip = PLAYLIST[clipIdx];
-          const isActive = activeSlot === slot;
-          return (
-            <video
-              key={`hero-slot-${slot}`}
-              ref={(el) => {
-                videoRefs.current[slot] = el;
-              }}
-              src={getSrc(clipIdx)}
-              poster={clip.poster}
-              muted
-              playsInline
-              webkit-playsinline="true"
-              autoPlay={isActive && !prefersReduced && !saveData}
-              preload="auto"
-              controls={false}
-              disablePictureInPicture
-              aria-label={clip.ariaLabel}
-              onTimeUpdate={() => handleTimeUpdate(slot)}
-              onEnded={() => handleEnded(slot)}
-              onCanPlay={() => {
-                if (
-                  isActive &&
-                  !prefersReduced &&
-                  !saveData &&
-                  inViewRef.current
-                ) {
-                  void safePlay(videoRefs.current[slot]);
-                }
-              }}
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[800ms] ease-out ${
-                isActive ? 'z-0 opacity-100' : '-z-10 opacity-0'
-              }`}
-            />
-          );
-        })}
-
-        {/* Deep maroon + ink scrim for crisp WCAG AA contrast */}
+      <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
+        {/* Clean 16:9 Framed Video Stage — zero text/scrims over video */}
         <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-ink/94 via-maroon/62 to-ink/45"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-ink/78 via-maroon/35 to-transparent"
-        />
-      </div>
-
-      {/* Foreground Content (clears sticky navbar + ticker at top, sits in lower frame) */}
-      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-14 pt-32 sm:px-8 sm:pb-16 sm:pt-36 lg:px-12 lg:pb-20">
-        <div className="max-w-3xl">
-          <div className="mb-4 flex flex-wrap items-center gap-3 text-xs tracking-[0.2em] text-blush uppercase">
-            <span aria-hidden="true" className="h-px w-8 bg-gold" />
-            <span>
-              {CAFE_INFO.brandName} · {CAFE_INFO.addressShort}
-            </span>
-          </div>
-
-          <TextEffect
-            as="h1"
-            className="font-serif text-[clamp(2.25rem,9vw,4.5rem)] font-normal leading-[1.06] tracking-[-0.015em] text-cream text-balance"
-          >
-            {CAFE_INFO.tagline}
-          </TextEffect>
-
-          <p className="mt-5 flex max-w-[60ch] flex-wrap items-baseline gap-x-1.5 text-base leading-relaxed text-sand sm:text-lg">
-            <span>
-              Specialty coffee, seasonal signatures, and manual pourovers crafted
-              for
-            </span>
-            <TextLoop
-              items={HERO_LOOP_WORDS}
-              className="font-serif text-xl italic text-blush sm:text-2xl"
-            />
-          </p>
-
-          <div className="mt-8 flex flex-col gap-3.5 sm:mt-9 sm:flex-row sm:items-center sm:gap-4">
-            <Magnetic>
-              <a
-                href="#menu"
-                className="group inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-lg bg-maroon px-7 py-3.5 text-sm font-medium tracking-[0.06em] text-cream uppercase shadow-[0_12px_30px_rgba(31,18,24,0.36)] transition-colors duration-300 hover:bg-berry sm:w-auto"
-              >
-                <span>View Menu</span>
-                <ArrowDownRight className="h-4 w-4 text-gold transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
-              </a>
-            </Magnetic>
-
-            <Magnetic>
-              <a
-                href="#visit"
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-lg border border-sand/60 bg-ink/50 px-7 py-3.5 text-sm font-medium tracking-[0.06em] text-cream uppercase transition-colors duration-300 hover:border-gold hover:bg-ink/75 sm:w-auto"
-              >
-                <MapPin className="h-4 w-4 text-gold" strokeWidth={1.6} />
-                <span>Find Us</span>
-              </a>
-            </Magnetic>
-
-            {tapToPlay && !prefersReduced && (
-              <button
-                type="button"
-                onClick={handleTapToPlay}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-gold/60 bg-ink/70 px-4 py-2 text-xs font-medium tracking-[0.08em] text-cream uppercase"
-              >
-                <Play className="h-3.5 w-3.5 fill-gold text-gold" />
-                <span>Tap to play video</span>
-              </button>
-            )}
-
-            {prefersReduced && (
-              <button
-                type="button"
-                onClick={toggleReducedPlayback}
-                aria-label={reducedPlaying ? 'Pause hero video' : 'Play hero video'}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-gold/60 bg-ink/70 px-4 py-2 text-xs font-medium tracking-[0.08em] text-cream uppercase"
-              >
-                {reducedPlaying ? (
-                  <Pause className="h-3.5 w-3.5 text-gold" />
-                ) : (
-                  <Play className="h-3.5 w-3.5 text-gold" />
-                )}
-                <span>{reducedPlaying ? 'Pause video' : 'Play video'}</span>
-              </button>
-            )}
-          </div>
+          ref={stageRef}
+          className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-maroon/15 bg-ink shadow-[0_20px_56px_rgba(31,18,24,0.14)]"
+        >
+          {([0, 1] as const).map((slot) => {
+            const clipIdx = slotClip[slot];
+            const clip = PLAYLIST[clipIdx];
+            const isActive = activeSlot === slot;
+            return (
+              <video
+                key={`hero-slot-${slot}`}
+                ref={(el) => {
+                  videoRefs.current[slot] = el;
+                }}
+                src={isMobile || saveData ? clip.mobileSrc : clip.src}
+                poster={clip.poster}
+                muted
+                playsInline
+                webkit-playsinline="true"
+                autoPlay={isActive && !prefersReduced && !saveData}
+                preload="auto"
+                controls={false}
+                disablePictureInPicture
+                aria-label={clip.ariaLabel}
+                onTimeUpdate={() => handleTimeUpdate(slot)}
+                onEnded={() => handleEnded(slot)}
+                onLoadedData={() => {
+                  if (slot === 0) onHeroReady?.();
+                }}
+                onCanPlay={() => {
+                  if (slot === 0) onHeroReady?.();
+                  if (
+                    isActive &&
+                    !prefersReduced &&
+                    !saveData &&
+                    !manualPauseRef.current &&
+                    inViewRef.current
+                  ) {
+                    void safePlay(videoRefs.current[slot]);
+                  }
+                }}
+                className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[800ms] ease-out ${
+                  isActive ? 'z-10 opacity-100' : 'z-0 opacity-0'
+                }`}
+              />
+            );
+          })}
         </div>
 
-        <div className="mt-10 hidden items-center justify-between border-t border-cream/15 pt-5 text-xs tracking-[0.16em] text-sand/90 uppercase sm:flex">
-          <span>{CAFE_INFO.hoursSummary}</span>
+        {/* Controls strictly BELOW the video stage */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-b border-maroon/12 pb-5">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={togglePlayback}
+              aria-label={isPlaying ? 'Pause hero video' : 'Play hero video'}
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-maroon/20 bg-sand/65 px-3.5 py-1.5 text-xs font-medium tracking-[0.08em] text-ink uppercase transition-colors hover:border-gold"
+            >
+              {isPlaying ? (
+                <>
+                  <Pause className="h-3.5 w-3.5 text-maroon" />
+                  <span>Pause</span>
+                </>
+              ) : (
+                <>
+                  <Play className="h-3.5 w-3.5 text-maroon" />
+                  <span>{tapToPlay ? 'Tap to play' : 'Play'}</span>
+                </>
+              )}
+            </button>
 
-          <div className="flex items-center gap-4">
             <div className="flex items-center gap-2" role="status" aria-live="polite">
               <span className="sr-only">
                 Playing hero reel {activeClipIdx + 1} of {PLAYLIST.length}
@@ -329,14 +273,76 @@ export function Hero() {
                   key={clip.id}
                   aria-hidden="true"
                   className={`h-2 rounded-full transition-all duration-500 ${
-                    idx === activeClipIdx ? 'w-6 bg-gold' : 'w-2 bg-sand/45'
+                    idx === activeClipIdx ? 'w-6 bg-maroon' : 'w-2 bg-maroon/25'
                   }`}
                 />
               ))}
             </div>
-            <a href="#story" className="link-gold text-cream hover:text-blush">
-              Our story
-            </a>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 text-xs tracking-[0.14em] text-muted uppercase">
+            {seasonGreeting && (
+              <span className="rounded-lg border border-gold/45 bg-sand/65 px-3 py-1 font-medium text-maroon">
+                {seasonGreeting}
+              </span>
+            )}
+            <span aria-live="polite">
+              {timeState ? timeState.badgeText : CAFE_INFO.hoursSummary}
+            </span>
+          </div>
+        </div>
+
+        {/* 2-Column Editorial Text Block below the video stage */}
+        <div className="mt-8 grid grid-cols-1 items-end gap-8 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-7">
+            <div className="mb-3 flex flex-wrap items-center gap-3 text-xs font-medium tracking-[0.2em] text-berry uppercase">
+              <span aria-hidden="true" className="h-px w-8 bg-gold" />
+              <span>
+                {timeState ? `${timeState.greeting} · ` : ''}
+                {CAFE_INFO.brandName} · {CAFE_INFO.addressShort}
+              </span>
+            </div>
+
+            <TextEffect
+              as="h1"
+              className="font-serif text-[clamp(2.25rem,5.2vw,4.5rem)] font-normal leading-[1.04] tracking-[-0.015em] text-ink text-balance"
+            >
+              {CAFE_INFO.tagline}
+            </TextEffect>
+          </div>
+
+          <div className="lg:col-span-5">
+            <p className="flex max-w-[60ch] flex-wrap items-baseline gap-x-1.5 text-base leading-relaxed text-muted">
+              <span>
+                Specialty coffee, seasonal signatures, and manual pourovers crafted for
+              </span>
+              <TextLoop
+                items={HERO_LOOP_WORDS}
+                className="font-serif text-xl italic text-maroon"
+              />
+            </p>
+
+            <div className="mt-6 flex flex-wrap items-center gap-3.5">
+              <Magnetic>
+                <a
+                  href="#menu"
+                  className="group inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-lg bg-maroon px-6 py-3 text-xs font-medium tracking-[0.08em] text-cream uppercase shadow-[0_10px_24px_rgba(31,18,24,0.18)] transition-colors duration-300 hover:bg-berry"
+                >
+                  <span>View Menu</span>
+                  <ArrowDownRight className="h-4 w-4 text-gold transition-transform duration-300 group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+                </a>
+              </Magnetic>
+
+              <Magnetic>
+                <a
+                  href="#visit"
+                  className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-lg border border-maroon/25 bg-sand/65 px-6 py-3 text-xs font-medium tracking-[0.08em] text-ink uppercase transition-colors duration-300 hover:border-gold hover:bg-sand"
+                >
+                  <MapPin className="h-4 w-4 text-maroon" strokeWidth={1.6} />
+                  <span>Find Us</span>
+                </a>
+              </Magnetic>
+            </div>
           </div>
         </div>
       </div>

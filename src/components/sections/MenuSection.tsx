@@ -1,12 +1,14 @@
-import { useState, useEffect } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, X, Expand } from 'lucide-react';
+import { useState, useEffect, type MouseEvent } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ChevronLeft, ChevronRight, X, Expand, RotateCw } from 'lucide-react';
 import {
   MENU_POSTERS,
   POSTER_MENU_ITEMS,
   POUR_VIDEOS,
   type MenuPoster,
 } from '../../data/cafe';
+import { FEATURES } from '../../config/features';
+import { POSTER_DETAILS_MAP } from '../../data/menu';
 import {
   AnimatedBackground,
   InView,
@@ -16,10 +18,19 @@ import { VideoBlock } from '../ui/VideoBlock';
 
 const MENU_TABS = ['All', 'Signature Coffees', 'Manual Brews'] as const;
 
+function triggerSparkleBurst(x: number, y: number) {
+  window.dispatchEvent(
+    new CustomEvent('glimmer:sparkle-burst', { detail: { x, y } })
+  );
+}
+
 export function MenuSection() {
+  const prefersReduced = useReducedMotion();
   const [activeTab, setActiveTab] =
     useState<(typeof MENU_TABS)[number]>('All');
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [flippedId, setFlippedId] = useState<string | null>(null);
+
   const selected: MenuPoster | null =
     selectedIndex !== null ? MENU_POSTERS[selectedIndex] : null;
 
@@ -30,8 +41,15 @@ export function MenuSection() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (selectedIndex !== null) {
+          setSelectedIndex(null);
+        } else if (flippedId !== null) {
+          setFlippedId(null);
+        }
+        return;
+      }
       if (selectedIndex === null) return;
-      if (e.key === 'Escape') setSelectedIndex(null);
       if (e.key === 'ArrowRight')
         setSelectedIndex((prev) =>
           prev === null ? null : (prev + 1) % MENU_POSTERS.length
@@ -43,15 +61,31 @@ export function MenuSection() {
             : (prev - 1 + MENU_POSTERS.length) % MENU_POSTERS.length
         );
     };
+    window.addEventListener('keydown', onKeyDown);
     if (selectedIndex !== null) {
-      window.addEventListener('keydown', onKeyDown);
       document.body.style.overflow = 'hidden';
     }
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       document.body.style.overflow = '';
     };
-  }, [selectedIndex]);
+  }, [selectedIndex, flippedId]);
+
+  const handlePosterInteract = (
+    e: MouseEvent<HTMLElement>,
+    poster: MenuPoster,
+    index: number
+  ) => {
+    if (FEATURES.sparkleCursor) {
+      triggerSparkleBurst(e.clientX, e.clientY);
+    }
+    const details = POSTER_DETAILS_MAP[poster.src];
+    if (FEATURES.posterFlipCards && details) {
+      setFlippedId((prev) => (prev === poster.id ? null : poster.id));
+    } else {
+      setSelectedIndex(index);
+    }
+  };
 
   return (
     <section
@@ -64,7 +98,9 @@ export function MenuSection() {
           <InView className="max-w-2xl">
             <div className="mb-5 flex items-center gap-3 text-xs font-medium tracking-[0.2em] text-blush uppercase">
               <span aria-hidden="true" className="h-px w-8 bg-gold" />
-              <span>Signature Menu &amp; Specials</span>
+              <span>
+                {FEATURES.courtside ? 'Courtside Menu' : 'Signature Menu & Specials'}
+              </span>
             </div>
             <h2 className="font-serif text-[clamp(1.75rem,6vw,3rem)] font-normal leading-[1.08] text-cream text-balance">
               Pours crafted for every mood
@@ -117,56 +153,156 @@ export function MenuSection() {
           ))}
         </div>
 
-        {/* Whole Un-cropped Posters: horizontal swipe strip on mobile, bento grid on sm+ */}
+        {/* Whole Un-cropped Posters with Flip Cards (where details exist) + Lightbox */}
         <div className="mt-16">
           <InView className="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <h3 className="font-serif text-[clamp(1.8rem,3vw,2.6rem)] font-normal text-cream">
               Seasonal &amp; Feature Posters
             </h3>
             <p className="text-xs tracking-[0.14em] text-blush/85 uppercase">
-              Swipe or tap any poster to enlarge
+              Tap a poster to flip or enlarge
             </p>
           </InView>
 
           <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 xl:grid-cols-4">
-            {MENU_POSTERS.map((poster, index) => (
-              <InView
-                key={poster.id}
-                delay={Math.min((index % 4) * 0.05, 0.2)}
-                className="w-[76vw] max-w-[300px] shrink-0 snap-center sm:w-auto sm:max-w-none"
-              >
-                <button
-                  type="button"
-                  onClick={() => setSelectedIndex(index)}
-                  className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-blush/20 bg-ink/35 p-2.5 text-left transition-transform duration-500 hover:-translate-y-1 hover:border-gold/60 focus-visible:outline-gold"
+            {MENU_POSTERS.map((poster, index) => {
+              const details = POSTER_DETAILS_MAP[poster.src];
+              const isFlippable = Boolean(FEATURES.posterFlipCards && details);
+              const isFlipped = isFlippable && flippedId === poster.id;
+
+              return (
+                <InView
+                  key={poster.id}
+                  delay={Math.min((index % 4) * 0.05, 0.2)}
+                  className="w-[76vw] max-w-[300px] shrink-0 snap-center sm:w-auto sm:max-w-none"
                 >
-                  <div className="relative flex w-full items-center justify-center overflow-hidden rounded-xl bg-ink/60">
-                    <img
-                      src={poster.src}
-                      alt={poster.alt}
-                      width={poster.width}
-                      height={poster.height}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-auto w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
-                    />
-                  </div>
-                  <div className="flex items-start justify-between gap-3 px-2 pb-2 pt-3.5">
-                    <div>
-                      <h4 className="font-serif text-xl font-normal text-cream">
-                        {poster.title}
-                      </h4>
-                      <p className="mt-1 text-xs leading-relaxed text-sand/80">
-                        {poster.caption}
-                      </p>
+                  <div
+                    className="relative h-full"
+                    style={{ perspective: '1200px' }}
+                  >
+                    <div
+                      className="relative flex h-full flex-col rounded-2xl border border-blush/20 bg-ink/35 p-2.5 transition-transform duration-500 hover:-translate-y-1 hover:border-gold/60"
+                      style={{
+                        transformStyle: 'preserve-3d',
+                        transform:
+                          !prefersReduced && isFlipped
+                            ? 'rotateY(180deg)'
+                            : 'rotateY(0deg)',
+                      }}
+                    >
+                      {/* Front Face */}
+                      <button
+                        type="button"
+                        onClick={(e) => handlePosterInteract(e, poster, index)}
+                        aria-expanded={isFlippable ? isFlipped : undefined}
+                        className={`flex h-full w-full flex-col text-left focus-visible:outline-gold ${
+                          isFlipped ? 'pointer-events-none opacity-0' : 'z-10 opacity-100'
+                        } transition-opacity duration-300`}
+                        style={{ backfaceVisibility: 'hidden' }}
+                      >
+                        <div className="relative flex w-full items-center justify-center overflow-hidden rounded-xl bg-ink/60">
+                          <img
+                            src={poster.src}
+                            alt={poster.alt}
+                            width={poster.width}
+                            height={poster.height}
+                            loading="lazy"
+                            decoding="async"
+                            className="h-auto w-full object-contain transition-transform duration-500 hover:scale-[1.02]"
+                          />
+                        </div>
+                        <div className="flex items-start justify-between gap-3 px-2 pb-2 pt-3.5">
+                          <div>
+                            <h4 className="font-serif text-xl font-normal text-cream">
+                              {poster.title}
+                            </h4>
+                            <p className="mt-1 text-xs leading-relaxed text-sand/80">
+                              {poster.caption}
+                            </p>
+                          </div>
+                          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-blush/25 text-gold">
+                            {isFlippable ? (
+                              <RotateCw className="h-3.5 w-3.5" />
+                            ) : (
+                              <Expand className="h-3.5 w-3.5" />
+                            )}
+                          </span>
+                        </div>
+                      </button>
+
+                      {/* Back Face (only rendered for items with real details in menu.ts) */}
+                      {isFlippable && details && (
+                        <div
+                          className={`absolute inset-2.5 flex flex-col justify-between rounded-xl border border-gold/40 bg-ink p-5 text-cream transition-opacity duration-300 ${
+                            isFlipped
+                              ? 'pointer-events-auto z-20 opacity-100'
+                              : 'pointer-events-none z-0 opacity-0'
+                          }`}
+                          style={{
+                            backfaceVisibility: 'hidden',
+                            transform: prefersReduced
+                              ? 'none'
+                              : 'rotateY(180deg)',
+                          }}
+                        >
+                          <div>
+                            <p className="text-[11px] font-medium tracking-[0.16em] text-gold uppercase">
+                              {details.category}
+                            </p>
+                            <h4 className="mt-2 font-serif text-2xl text-cream">
+                              {details.name}
+                            </h4>
+                            <p className="mt-3 text-sm leading-relaxed text-sand">
+                              {details.shortDescription}
+                            </p>
+                            <div className="mt-4 flex flex-wrap gap-1.5">
+                              {details.flavourTags.map((tag) => (
+                                <span
+                                  key={tag}
+                                  className="rounded border border-blush/25 bg-maroon/40 px-2 py-0.5 text-[11px] text-blush"
+                                >
+                                  {tag}
+                                </span>
+                              ))}
+                              {details.toppingTags.map((tag) => (
+                                <span
+                                  key={tag}
+                                  className="rounded border border-gold/30 px-2 py-0.5 text-[11px] text-gold"
+                                >
+                                  {tag}
+                                </span>
+                              ))}
+                            </div>
+                            {details.price && (
+                              <p className="mt-4 font-serif text-xl text-gold">
+                                {details.price}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="flex items-center justify-between gap-2 border-t border-blush/20 pt-4">
+                            <button
+                              type="button"
+                              onClick={() => setFlippedId(null)}
+                              className="min-h-[40px] rounded-lg border border-blush/25 px-3 py-1.5 text-xs uppercase text-sand hover:border-gold hover:text-cream"
+                            >
+                              Flip back
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedIndex(index)}
+                              className="min-h-[40px] rounded-lg bg-maroon px-3.5 py-1.5 text-xs font-medium uppercase text-cream hover:bg-berry"
+                            >
+                              Full poster
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </div>
-                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-blush/25 text-gold transition-colors group-hover:border-gold group-hover:bg-berry">
-                      <Expand className="h-3.5 w-3.5" />
-                    </span>
                   </div>
-                </button>
-              </InView>
-            ))}
+                </InView>
+              );
+            })}
           </div>
         </div>
 
