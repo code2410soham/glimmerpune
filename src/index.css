@@ -2,9 +2,9 @@
 
 /*
  * GLIMMER COFFEE BAR — BRAND DESIGN SYSTEM TOKENS
- * Derived from logo.png (deep maroon), posters (berry, blush, padel-court blue),
- * and the café's warm cream & sand interior.
- * Ratio: ~60% cream/sand, ~30% deep maroon/ink, ~5% champagne gold, <5% court blue.
+ * Cream #F7F0E6 (~60%), Sand #E9DCC9, Deep Maroon #4D192B (~30%),
+ * Berry #8E2A4A, Blush #F2C9D0, Court Blue #2447B8 (<5%), Champagne Gold #C49A59 (~5%),
+ * Ink #1F1218, Muted #6B5560.
  */
 @theme {
   --color-cream: #f7f0e6;
@@ -17,17 +17,12 @@
   --color-ink: #1f1218;
   --color-muted: #6b5560;
 
-  /* Editorial serif display + clean sans body */
   --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   --radius-btn: 10px;
   --radius-card: 12px;
   --radius-card-lg: 16px;
-
-  --shadow-warm-sm: 0 4px 18px rgba(31, 18, 24, 0.06);
-  --shadow-warm-md: 0 12px 34px rgba(31, 18, 24, 0.1);
-  --shadow-warm-lg: 0 20px 56px rgba(31, 18, 24, 0.18);
 }
 
 :root {
@@ -84,20 +79,98 @@ p {
   color: var(--bg-cream);
 }
 
-/* Subtle paper grain overlay */
+/* Lightweight surface without full-viewport mix-blend-mode SVG turbulence paint cost */
 .grain-surface {
   position: relative;
 }
 
-.grain-surface::before {
+/* Below-the-fold rendering optimization */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
+}
+
+.card-contain {
+  contain: layout paint;
+}
+
+/* Floating header scroll-compact transitions (transform/opacity only) */
+.site-floating-header .floating-bar {
+  box-shadow: 0 4px 16px rgba(31, 18, 24, 0.08);
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.site-floating-header[data-elevated="true"] .floating-bar {
+  box-shadow: 0 10px 26px rgba(31, 18, 24, 0.14);
+}
+
+.site-floating-header[data-compact="true"] .floating-bar-inner {
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
+}
+
+.site-floating-header .logo-wordmark {
+  display: inline-block;
+  max-width: 140px;
+  opacity: 1;
+  overflow: hidden;
+  transition: opacity 0.25s ease, max-width 0.3s ease;
+}
+
+.site-floating-header[data-compact="true"] .logo-wordmark {
+  opacity: 0;
+  max-width: 0;
+}
+
+/* Logo glimmer sweep on hover/focus (600ms) */
+.logo-glimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.logo-glimmer::after {
   content: "";
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 45;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(196, 154, 89, 0.35) 50%,
+    transparent 80%
+  );
+  transform: translate3d(-120%, 0, 0);
   pointer-events: none;
-  opacity: 0.024;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-  mix-blend-mode: multiply;
+}
+
+.logo-glimmer:hover::after,
+.logo-glimmer:focus-visible::after {
+  transform: translate3d(120%, 0, 0);
+  transition: transform 0.6s ease-out;
+}
+
+/* Slow subtle light sweep on Visit Us CTA (~6s loop) */
+@keyframes cta-light-sweep {
+  0%, 72% {
+    transform: translate3d(-140%, 0, 0);
+  }
+  92%, 100% {
+    transform: translate3d(160%, 0, 0);
+  }
+}
+
+.btn-light-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    rgba(247, 240, 230, 0.26) 50%,
+    transparent 75%
+  );
+  transform: translate3d(-140%, 0, 0);
+  animation: cta-light-sweep 6s ease-in-out infinite;
+  pointer-events: none;
 }
 
 /* Editorial gold underline link */
@@ -118,7 +191,7 @@ p {
   background-color: var(--accent-gold);
   transform: scaleX(0);
   transform-origin: right center;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .link-gold:hover::after,
@@ -138,7 +211,6 @@ p {
   from {
     transform: translate3d(0, 0, 0);
   }
-
   to {
     transform: translate3d(-50%, 0, 0);
   }
@@ -147,7 +219,6 @@ p {
 .animate-marquee {
   display: flex;
   width: max-content;
-  will-change: transform;
   animation: marquee-scroll 36s linear infinite;
 }
 
@@ -157,7 +228,6 @@ p {
 
 /* Unofficial concept disclaimer ticker */
 .disclaimer-ticker-track {
-  will-change: transform;
   animation: marquee-scroll 34s linear infinite;
 }
 
@@ -165,6 +235,23 @@ p {
 .disclaimer-ticker-group:focus-within .disclaimer-ticker-track,
 .disclaimer-ticker-group[data-paused="true"] .disclaimer-ticker-track {
   animation-play-state: paused;
+}
+
+.marquee-edge-fade {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 6%,
+    black 94%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 6%,
+    black 94%,
+    transparent 100%
+  );
 }
 
 @keyframes seasonal-fall {
@@ -189,95 +276,17 @@ p {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
-
-  .disclaimer-ticker-track {
+  .disclaimer-ticker-track,
+  .animate-marquee,
+  .btn-light-sweep::after {
     animation: none;
+  }
+  .disclaimer-ticker-track {
     padding-inline: 1rem;
   }
-}
-
-/* Dual-direction GPU-accelerated review marquee tracks */
-@keyframes review-marquee-left {
-  from {
-    transform: translate3d(0, 0, 0);
+  .logo-glimmer::after {
+    display: none;
   }
-
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-@keyframes review-marquee-right {
-  from {
-    transform: translate3d(-50%, 0, 0);
-  }
-
-  to {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.review-track-left {
-  display: flex;
-  width: max-content;
-  will-change: transform;
-  animation: review-marquee-left 48s linear infinite;
-}
-
-.review-track-right {
-  display: flex;
-  width: max-content;
-  will-change: transform;
-  animation: review-marquee-right 54s linear infinite;
-}
-
-.review-marquee-group:hover .review-track-left,
-.review-marquee-group:hover .review-track-right,
-.review-marquee-group:focus-within .review-track-left,
-.review-marquee-group:focus-within .review-track-right,
-.review-marquee-group[data-paused="true"] .review-track-left,
-.review-marquee-group[data-paused="true"] .review-track-right {
-  animation-play-state: paused;
-}
-
-.marquee-edge-fade {
-  -webkit-mask-image: linear-gradient(to right,
-      transparent 0%,
-      black 7%,
-      black 93%,
-      transparent 100%);
-  mask-image: linear-gradient(to right,
-      transparent 0%,
-      black 7%,
-      black 93%,
-      transparent 100%);
-}
-
-@keyframes seasonal-fall {
-  0% {
-    transform: translate3d(0, 0, 0);
-    opacity: 0;
-  }
-  12% {
-    opacity: 0.7;
-  }
-  88% {
-    opacity: 0.65;
-  }
-  100% {
-    transform: translate3d(14px, 100vh, 0);
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-  .animate-marquee,
-  .review-track-left,
-  .review-track-right {
-    animation: none;
-  }
-
   *,
   *::before,
   *::after {
@@ -291,16 +300,13 @@ p {
 ::-webkit-scrollbar {
   width: 8px;
 }
-
 ::-webkit-scrollbar-track {
   background: var(--bg-cream);
 }
-
 ::-webkit-scrollbar-thumb {
   background: rgba(77, 25, 43, 0.35);
   border-radius: 4px;
 }
-
 ::-webkit-scrollbar-thumb:hover {
   background: var(--brand-maroon);
 }

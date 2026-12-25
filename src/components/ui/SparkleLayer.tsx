@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { FEATURES } from '../../config/features';
+import { useLiteMode } from '../../context/useLiteMode';
 
 interface Particle {
   x: number;
@@ -25,9 +26,10 @@ const COLORS = ['#C49A59', '#F7F0E6', '#F2C9D0'];
 export function SparkleLayer() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const prefersReduced = useReducedMotion();
+  const { isLite } = useLiteMode();
 
   useEffect(() => {
-    if (!FEATURES.sparkleCursor || prefersReduced) return;
+    if (!FEATURES.sparkleCursor || prefersReduced || isLite) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -136,9 +138,9 @@ export function SparkleLayer() {
       window.removeEventListener('glimmer:sparkle-burst', onBurst);
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [prefersReduced]);
+  }, [prefersReduced, isLite]);
 
-  if (!FEATURES.sparkleCursor || prefersReduced) return null;
+  if (!FEATURES.sparkleCursor || prefersReduced || isLite) return null;
 
   return (
     <canvas

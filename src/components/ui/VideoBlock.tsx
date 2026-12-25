@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
 import { FORCE_DESKTOP_ON_MOBILE } from '../../config';
+import { useLiteMode } from '../../context/useLiteMode';
 import { useVideoManager } from '../../context/useVideoManager';
 
 export interface VideoBlockProps {
@@ -46,6 +47,7 @@ export function VideoBlock({
     saveData,
   } = useVideoManager();
 
+  const { isLite, isTouch } = useLiteMode();
   const [isMobile, setIsMobile] = useState(() =>
     !FORCE_DESKTOP_ON_MOBILE && typeof window !== 'undefined'
       ? window.matchMedia('(max-width: 767px)').matches
@@ -53,6 +55,8 @@ export function VideoBlock({
   );
   const [sourceLoaded, setSourceLoaded] = useState(priority);
   const [reducedPlaying, setReducedPlaying] = useState(false);
+
+  const objectFitClass = fit === 'contain' ? 'object-contain' : 'object-cover';
 
   useEffect(() => {
     if (FORCE_DESKTOP_ON_MOBILE || !mobileSrc) return;
@@ -62,7 +66,7 @@ export function VideoBlock({
     return () => mq.removeEventListener('change', update);
   }, [mobileSrc]);
 
-  const targetSrc = mobileSrc && isMobile ? mobileSrc : src;
+  const targetSrc = (isTouch || isMobile) && mobileSrc ? mobileSrc : src;
 
   useEffect(() => {
     const video = videoRef.current;
@@ -120,7 +124,19 @@ export function VideoBlock({
     }
   };
 
-  const objectFitClass = fit === 'contain' ? 'object-contain' : 'object-cover';
+  if (isLite && !priority && poster) {
+    return (
+      <div ref={containerRef} className={`relative overflow-hidden ${className}`}>
+        <img
+          src={poster}
+          alt={ariaLabel}
+          loading="lazy"
+          decoding="async"
+          className={`h-full w-full ${objectFitClass} ${videoClassName}`}
+        />
+      </div>
+    );
+  }
 
   return (
     <div ref={containerRef} className={`relative overflow-hidden ${className}`}>

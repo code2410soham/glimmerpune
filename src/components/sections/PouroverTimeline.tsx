@@ -171,10 +171,10 @@ export function PouroverTimeline() {
                     }}
                     data-step-index={idx}
                     onClick={() => setActiveIndex(idx)}
-                    className={`cursor-pointer rounded-2xl border p-6 transition-all duration-300 ${
+                    className={`cursor-pointer rounded-2xl border p-6 transition-colors duration-300 ${
                       isActive
                         ? 'border-gold bg-sand/75 shadow-[0_12px_32px_rgba(31,18,24,0.08)]'
-                        : 'border-maroon/12 bg-cream opacity-70 hover:opacity-100'
+                        : 'border-maroon/12 bg-cream hover:border-maroon/25'
                     }`}
                   >
                     <div className="flex items-center gap-3">

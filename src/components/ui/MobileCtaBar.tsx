@@ -10,7 +10,6 @@ export function MobileCtaBar() {
       aria-label="Quick mobile actions"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-maroon/15 bg-cream/95 px-3 py-2 shadow-[0_-8px_28px_rgba(31,18,24,0.1)] md:hidden"
       style={{
-        backdropFilter: 'blur(8px)',
         paddingBottom: 'calc(0.5rem + env(safe-area-inset-bottom, 0px))',
       }}
     >

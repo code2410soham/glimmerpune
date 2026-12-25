@@ -49,7 +49,9 @@ export function RightNowStrip() {
           <div>
             <div className="flex items-center gap-2.5 text-xs font-medium tracking-[0.18em] text-berry uppercase">
               <Clock className="h-3.5 w-3.5 text-gold" />
-              <span>Right now at Glimmer · {WINDOW_LABELS[windowPart]}</span>
+              <h2 className="font-sans text-xs font-medium tracking-[0.18em] text-berry uppercase">
+                Right now at Glimmer · {WINDOW_LABELS[windowPart]}
+              </h2>
             </div>
           </div>
           <span

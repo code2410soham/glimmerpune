@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import Lenis from 'lenis';
+import { LiteModeProvider } from './context/LiteModeContext';
 import { VideoManagerProvider } from './context/VideoManagerContext';
 import { Navbar } from './components/sections/Navbar';
 import { Hero } from './components/sections/Hero';
@@ -9,7 +10,6 @@ import { RightNowStrip } from './components/sections/RightNowStrip';
 import { MarqueeStrip } from './components/ui/MarqueeStrip';
 import { CourtsideDivider } from './components/ui/CourtsideDivider';
 import { MenuSection } from './components/sections/MenuSection';
-import { DesktopCursor, ScrollProgress } from './components/motion/MotionPrimitives';
 import { MobileCtaBar } from './components/ui/MobileCtaBar';
 import { DisclaimerTicker } from './components/ui/DisclaimerTicker';
 import { ScrollToTop } from './components/ui/ScrollToTop';
@@ -158,13 +158,12 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <VideoManagerProvider>
-        <div className="grain-surface min-h-screen bg-cream text-ink">
-          <MiniLoader readyToDismiss={heroReady} />
-          <ScrollProgress />
-          <DesktopCursor />
-          <SparkleLayer />
-          <SeasonalOverlay />
+      <LiteModeProvider>
+        <VideoManagerProvider>
+          <div className="grain-surface min-h-screen bg-cream text-ink">
+            <MiniLoader readyToDismiss={heroReady} />
+            <SparkleLayer />
+            <SeasonalOverlay />
 
           <a
             href="#main-content"
@@ -183,15 +182,29 @@ export function App() {
             <CourtsideDivider />
             <MenuSection />
             <Suspense fallback={<div className="min-h-[300px] bg-cream" />}>
-              <DrinkBuilder />
+              <div className="cv-auto">
+                <DrinkBuilder />
+              </div>
               <CourtsideDivider />
-              <PouroverTimeline />
+              <div className="cv-auto">
+                <PouroverTimeline />
+              </div>
               <CourtsideDivider />
-              <AboutSection />
-              <ReviewsSection />
-              <VisitSection />
-              <FaqSection />
-              <EnquirySection onOpenPrivacy={() => setLegalDoc('privacy')} />
+              <div className="cv-auto">
+                <AboutSection />
+              </div>
+              <div className="cv-auto">
+                <ReviewsSection />
+              </div>
+              <div className="cv-auto">
+                <VisitSection />
+              </div>
+              <div className="cv-auto">
+                <FaqSection />
+              </div>
+              <div className="cv-auto">
+                <EnquirySection onOpenPrivacy={() => setLegalDoc('privacy')} />
+              </div>
             </Suspense>
           </main>
 
@@ -210,8 +223,9 @@ export function App() {
               <LegalModal doc={legalDoc} onClose={() => setLegalDoc(null)} />
             </Suspense>
           )}
-        </div>
-      </VideoManagerProvider>
+          </div>
+        </VideoManagerProvider>
+      </LiteModeProvider>
     </MotionConfig>
   );
 }

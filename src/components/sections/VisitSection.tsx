@@ -7,6 +7,7 @@ import { InstagramIcon } from '../ui/InstagramIcon';
 
 export function VisitSection() {
   const [status, setStatus] = useState<LiveOpenStatus>(() => getLiveOpenStatus());
+  const [mapLoaded, setMapLoaded] = useState(false);
 
   useEffect(() => {
     const id = window.setInterval(() => setStatus(getLiveOpenStatus()), 60_000);
@@ -138,20 +139,53 @@ export function VisitSection() {
             </div>
           </InView>
 
-          {/* Lightweight Sandboxed Google Maps Embed */}
+          {/* Click-to-Load Google Maps Facade (saves heavy third-party iframe cost on load) */}
           <InView
             delay={0.12}
-            className="relative min-h-[420px] overflow-hidden rounded-2xl border border-maroon/15 bg-sand shadow-[0_14px_38px_rgba(31,18,24,0.08)] lg:col-span-7"
+            className="relative flex min-h-[420px] items-center justify-center overflow-hidden rounded-2xl border border-maroon/15 bg-sand/70 lg:col-span-7"
           >
-            <iframe
-              title={`${CAFE_INFO.brandName} location on Google Maps`}
-              src={CAFE_INFO.googleMapsEmbedUrl}
-              loading="lazy"
-              sandbox="allow-scripts allow-same-origin allow-popups"
-              referrerPolicy="no-referrer-when-downgrade"
-              allowFullScreen
-              className="h-full min-h-[420px] w-full border-0 sepia-[.15] contrast-[.98]"
-            />
+            {mapLoaded ? (
+              <iframe
+                title={`${CAFE_INFO.brandName} location on Google Maps`}
+                src={CAFE_INFO.googleMapsEmbedUrl}
+                loading="lazy"
+                sandbox="allow-scripts allow-same-origin allow-popups"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+                className="h-full min-h-[420px] w-full border-0"
+              />
+            ) : (
+              <div className="flex flex-col items-center justify-center p-8 text-center">
+                <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-gold/50 bg-maroon text-gold">
+                  <MapPin className="h-6 w-6" strokeWidth={1.6} />
+                </div>
+                <h3 className="font-serif text-2xl text-ink">
+                  {CAFE_INFO.neighborhood}, {CAFE_INFO.city}
+                </h3>
+                <p className="mt-2 max-w-sm text-sm text-muted">
+                  {CAFE_INFO.address}
+                </p>
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setMapLoaded(true)}
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-maroon px-5 py-2.5 text-xs font-medium tracking-[0.08em] text-cream uppercase transition-colors hover:bg-berry"
+                  >
+                    <MapPin className="h-3.5 w-3.5 text-gold" />
+                    <span>Load Interactive Map</span>
+                  </button>
+                  <a
+                    href={CAFE_INFO.googleDirectionsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-maroon/25 bg-cream px-5 py-2.5 text-xs font-medium tracking-[0.08em] text-ink uppercase hover:border-gold"
+                  >
+                    <span>Directions</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-maroon" />
+                  </a>
+                </div>
+              </div>
+            )}
           </InView>
         </div>
       </div>

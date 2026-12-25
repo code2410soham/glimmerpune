@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { FEATURES } from '../../config/features';
+import { useLiteMode } from '../../context/useLiteMode';
 import { getActiveSeason, type SeasonId } from '../../data/season';
 
 const SNOW_SPECKS = [
@@ -18,12 +19,21 @@ const SNOW_SPECKS = [
  */
 export function SeasonalOverlay() {
   const prefersReduced = useReducedMotion();
+  const { isTouch, isLowEnd, isLite } = useLiteMode();
   const [seasonId] = useState<SeasonId | null>(() => {
     if (!FEATURES.seasonal || typeof window === 'undefined') return null;
     return getActiveSeason()?.id ?? null;
   });
 
-  if (!FEATURES.seasonal || seasonId !== 'christmas') return null;
+  if (
+    !FEATURES.seasonal ||
+    seasonId !== 'christmas' ||
+    isTouch ||
+    isLowEnd ||
+    isLite
+  ) {
+    return null;
+  }
 
   return (
     <div

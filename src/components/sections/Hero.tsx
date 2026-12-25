@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDownRight, MapPin, Pause, Play } from 'lucide-react';
 import { CAFE_INFO, HERO_LOOP_WORDS, MEDIA_ASSETS } from '../../data/cafe';
-import { FORCE_DESKTOP_ON_MOBILE } from '../../config';
 import { FEATURES } from '../../config/features';
 import { getActiveSeason } from '../../data/season';
 import { getTimeAwareState, type TimeAwareState } from '../../lib/hours';
+import { useLiteMode } from '../../context/useLiteMode';
 import { useVideoManager } from '../../context/useVideoManager';
 import { Magnetic, TextEffect, TextLoop } from '../motion/MotionPrimitives';
 
@@ -25,24 +25,14 @@ export function Hero({ onHeroReady }: { onHeroReady?: () => void }) {
     null,
   ]);
   const { prefersReduced, saveData } = useVideoManager();
+  const { isTouch, isLite } = useLiteMode();
 
   const [activeSlot, setActiveSlot] = useState<0 | 1>(0);
   const [slotClip, setSlotClip] = useState<[number, number]>([0, 1 % PLAYLIST.length]);
   const [isPlaying, setIsPlaying] = useState(() => !prefersReduced && !saveData);
   const [tapToPlay, setTapToPlay] = useState(false);
-  const [isMobile, setIsMobile] = useState(() =>
-    !FORCE_DESKTOP_ON_MOBILE && typeof window !== 'undefined'
-      ? window.matchMedia('(max-width: 767px)').matches
-      : false
-  );
-
-  useEffect(() => {
-    if (FORCE_DESKTOP_ON_MOBILE) return;
-    const mq = window.matchMedia('(max-width: 767px)');
-    const update = () => setIsMobile(mq.matches);
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, []);
+  const [nextUnlocked, setNextUnlocked] = useState(false);
+  const useMobileEncode = isTouch || isLite || saveData;
 
   const [timeState, setTimeState] = useState<TimeAwareState | null>(() =>
     FEATURES.timeAware && typeof window !== 'undefined'
@@ -189,7 +179,7 @@ export function Hero({ onHeroReady }: { onHeroReady?: () => void }) {
   return (
     <section
       id="top"
-      className="bg-cream pb-14 pt-28 text-ink sm:pb-20 sm:pt-32"
+      className="bg-cream pb-14 pt-36 text-ink sm:pb-20 sm:pt-40"
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         {/* Clean 16:9 Framed Video Stage — zero text/scrims over video */}
@@ -207,23 +197,35 @@ export function Hero({ onHeroReady }: { onHeroReady?: () => void }) {
                 ref={(el) => {
                   videoRefs.current[slot] = el;
                 }}
-                src={isMobile || saveData ? clip.mobileSrc : clip.src}
+                src={
+                  isActive || nextUnlocked
+                    ? useMobileEncode
+                      ? clip.mobileSrc
+                      : clip.src
+                    : undefined
+                }
                 poster={clip.poster}
                 muted
                 playsInline
                 webkit-playsinline="true"
                 autoPlay={isActive && !prefersReduced && !saveData}
-                preload="auto"
+                preload={isActive ? 'auto' : nextUnlocked ? 'metadata' : 'none'}
                 controls={false}
                 disablePictureInPicture
                 aria-label={clip.ariaLabel}
                 onTimeUpdate={() => handleTimeUpdate(slot)}
                 onEnded={() => handleEnded(slot)}
                 onLoadedData={() => {
-                  if (slot === 0) onHeroReady?.();
+                  if (slot === 0) {
+                    setNextUnlocked(true);
+                    onHeroReady?.();
+                  }
                 }}
                 onCanPlay={() => {
-                  if (slot === 0) onHeroReady?.();
+                  if (slot === 0) {
+                    setNextUnlocked(true);
+                    onHeroReady?.();
+                  }
                   if (
                     isActive &&
                     !prefersReduced &&
